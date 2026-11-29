@@ -2,69 +2,128 @@
 
 ## 2.1 Domain Model (Mermaid Class Diagram)
 
-
 ```mermaid
 classDiagram
     class BankingService {
-      -List~Account~ accountList
-      -List~Customer~ customerList
-      +generateBankReport() int
-      +generateCustomerReport() int
+      -AccountRepository accountRepository
+      +openAccount(accountId: AccountId, customerName: String, initialDepositInCents: long) Account
+      +getAccountDetails(accountId: AccountId) Account
+      +closeAccount(accountId: AccountId) void
+      +deposit(accountId: AccountId, amountInCents: long) void
+      +withdraw(accountId: AccountId, amountInCents: long) void
+      +setOverdraftLimit(accountId: AccountId, newLimitInCents: long) void
+      +generateCustomerReport(customerName: String) CustomerReport
+      +generateBankReport() BankReport
     }
 
-
-   class Customer {
-      -int customerId
-      -string firstName
-      -string lastName
-      -bool IsSpecialCustomer
-      +getFullName() string
-      +getCustomerId() string
-   }
-
-
-   class Account {
-      -int accountId
-      -int balanceInCent
-      -int overDraftLimitInCent
-      +deposite(amountInCent: int) void
-      +withDraw(amountInCent: int) void
-      +GetBalanceInCent() int
-      +getOverDraftLimitInCents() int
-      +setOverDraftLimitInCents(amountInCent: int)      
+    class Account {
+      -AccountId accountId
+      -String customerName
+      -AccountStatus status
+      -long balanceInCents
+      -long overdraftLimitInCents
+      +deposit(amountInCents: long) void
+      +withdraw(amountInCents: long) void
+      +setOverdraftLimit(newLimitInCents: long) void
+      +close() void
+      +getAccountId() AccountId
+      +getCustomerName() String
+      +getStatus() AccountStatus
+      +getBalanceInCents() long
+      +getOverdraftLimitInCents() long
     }
 
-    class CustomerManagmentService{
+    class AccountId {
+      <<Value Object>>
+      -String value
+      +AccountId(value: String)
+      +getValue() String
+    }
+
+    class AccountStatus {
+      <<enumeration>>
+      ACTIVE
+      CLOSED
+    }
+
+    class AccountRepository {
       <<interface>>
-      +createCustomer() void
-      +getAllCustomerAccountsById(customerId: int) List~Customer~
-      +getAllAccounts() List~Account~
+      +save(account: Account) void
+      +findById(accountId: AccountId) Optional~Account~
+      +existsById(accountId: AccountId) boolean
+      +findByCustomerName(customerName: String) List~Account~
+      +findAll() List~Account~
     }
 
-    class AccountManagmentService{
-      <<interface>>
-      +createAccount() void
-      +deleteAccount(accountId: int) void
-      +getByAccoundId(accountId: int) Account
-      +getAllAccounts() List~Account~
-
+    class InMemoryAccountRepository {
+      -Map~AccountId, Account~ storage
+      +save(account: Account) void
+      +findById(accountId: AccountId) Optional~Account~
+      +existsById(accountId: AccountId) boolean
+      +findByCustomerName(customerName: String) List~Account~
+      +findAll() List~Account~
     }
 
-BankingService --> CustomerManagmentService : uses
-BankingService --> AccountManagmentService : uses
-Customer "1" -- "0..*" Account : owns >
+    class CustomerReport {
+      <<Value Object>>
+      -String customerName
+      -List~Account~ accounts
+      -long totalBalanceInCents
+    }
+
+    class BankReport {
+      <<Value Object>>
+      -List~Account~ accounts
+      -long totalBankBalanceInCents
+    }
+
+    BankingService --> AccountRepository : uses
+    InMemoryAccountRepository ..|> AccountRepository : implements
+    AccountRepository "1" o-- "0..*" Account : manages
+    Account *-- AccountId : has
+    Account --> AccountStatus : status
+    BankingService ..> CustomerReport : creates
+    BankingService ..> BankReport : creates
 ```
+
+---
 
 ## 2.2 System Architecture
 
-CLI -> BankingService
+Das System folgt einer **4-stufigen Schichtenarchitektur (Layered Architecture)** mit konsequenter **Dependency Inversion (Ports & Adapters)**, um eine strikte Trennung der Verantwortlichkeiten (*Separation of Concerns*) sowie eine hohe Testbarkeit für Unit-, Integrations- und End-to-End-Tests sicherzustellen.
 
+### 2.2.1 Architekturschichten
 
-## 2.3 User Stories & Gherkin Acceptance Criteria
+1. **Presentation Layer (`CLI Frontend` – `REQ-012`)**
+   * **Verantwortung:** Stellt das interaktive Konsolenmenü für das Bankpersonal bereit. Nimmt Eingaben entgegen, wandelt Geldbeträge in Ganzzahl-Cents (`long`) um, ruft die entsprechenden Use Cases im `BankingService` auf und gibt Ergebnisse oder gefangene Exceptions als verständliche Meldungen aus.
+   * **Architektur-Regel:** Enthält keinerlei Geschäftslogik oder direkte Datenzugriffe.
+
+2. **Application Layer (`BankingService`)**
+   * **Verantwortung:** Orchestriert die fachlichen Anwendungsfälle (`openAccount`, `getAccountDetails`, `closeAccount`, `deposit`, `withdraw`, `setOverdraftLimit`, `generateCustomerReport`, `generateBankReport`). Prüft vor der Kontoerstellung die bankweite Eindeutigkeit der `AccountId` (`REQ-010`) und aggregiert Kontodaten für Kunden- und Bankberichte (`REQ-008`, `REQ-009`).
+   * **Architektur-Regel:** Ist vollständig unabhängig von der Konsolendarstellung und der konkreten Speichertechnologie.
+
+3. **Domain Layer (`Account`, `AccountId`, `AccountStatus`, Domain Exceptions)**
+   * **Verantwortung:** Bildet den fachlichen Kern ohne externe Abhängigkeiten (*Zero Dependencies*). Erzwingt alle fachlichen Invarianten direkt in den Entitäten und Value Objects (z. B. 8-stelliges ID-Format $\neq$ `00000000`, Sperre aller Operationen im Zustand `CLOSED`, Schließen nur bei Saldo $= 0\text{ Cents}$, Prüfung von Guthaben + Overdraft-Limit).
+   * **SQE-Vorteil:** Kann isoliert und ohne Mocks durch schnelle Unit-Tests gegen alle fachlichen Grenzfälle getestet werden.
+
+4. **Persistence Layer (`AccountRepository` Interface & `InMemoryAccountRepository` – `REQ-011`)**
+   * **Port (`AccountRepository` Interface):** Definiert den Datenzugriffsvertrag (`save`, `findById`, `existsById`, `findByCustomerName`, `findAll`). Eine `delete`-Methode existiert bewusst nicht, um die dauerhafte Speicherung geschlossener Konten (`REQ-004`, `REQ-010`) architektonisch durchzusetzen.
+   * **Adapter (`InMemoryAccountRepository`):** Hält alle Konten in einer `Map<AccountId, Account>` im Arbeitsspeicher ohne dauerhafte Datenbank-Persistenz. Für isolierte Service-Tests kann das Interface jederzeit durch Test-Doubles/Mocks ersetzt werden.
+
+### 2.2.2 Architektur-Entscheidungen (ADRs)
+
+| Entscheidung | Gewählte Lösung | Begründung (Traceability zu A-REQs) |
+| :--- | :--- | :--- |
+| **Geld- & ID-Datentypen** | `long` (Cents) & Value Object `AccountId` (`String`) | Verhindert Rundungsfehler (`Q-01`), Integer-Overflows bei unbegrenzten Einzahlungen (`REQ-006`) sowie den Verlust führender Nullen bei Konto-IDs wie `01234567` (`REQ-010`). |
+| **Kundenmodell** | `String customerName` direkt am `Account` | Vermeidet unnötige Entitäten und Löschlogik, da Kunden laut PO ausschließlich über ihren Namen identifiziert werden (`Q-10`, `REQ-013`). |
+| **Löschstrategie** | Soft-Delete über `AccountStatus.CLOSED` | Garantiert, dass vergebene Konto-IDs nie wiederverwendet werden (`REQ-010`) und geschlossene Konten für spätere Zugriffe blockiert sind (`REQ-004`, `REQ-020`). |
+| **Datenhaltung** | Repository-Pattern mit In-Memory-Mock | Erfüllt die Vorgabe nach fehlender Persistenz und isolierter Testbarkeit über ein gemocktes Datenbank-Interface (`REQ-011`). |
+
+---
 
 ## 2.3 User Stories & Acceptance Criteria
 
-Die folgenden User Stories bilden die direkte Grundlage für die späteren **End-to-End-Tests (E2E)** über das CLI-Frontend (`REQ-012`).
+Die folgenden atomaren User Stories decken sämtliche Anforderungen ab und dienen als direkte Grundlage für die späteren **End-to-End-Tests (E2E)** über das CLI-Frontend (`REQ-012`).
 
 ---
 
@@ -74,7 +133,7 @@ Die folgenden User Stories bilden die direkte Grundlage für die späteren **End
 **Akzeptanzkriterien:**
 * **Given** die Konto-ID `12345678` ist noch nicht vergeben
 * **When** ich ein Konto mit ID `12345678`, Kundenname `"Max Mustermann"` und `0` Cents Startguthaben erstelle
-* **Then** wird das Konto im Status `ACTIVE` mit einem Saldo von `0` Cents gespeichert.
+* **Then** wird das Konto im Status `ACTIVE` mit einem Saldo von `0` Cents und einem Overdraft-Limit von `0` Cents gespeichert.
 
 ---
 
@@ -84,7 +143,7 @@ Die folgenden User Stories bilden die direkte Grundlage für die späteren **End
 **Akzeptanzkriterien:**
 * **Given** die Konto-ID `87654321` ist noch nicht vergeben
 * **When** ich ein Konto mit ID `87654321`, Kundenname `"Max Mustermann"` und `15000` Cents Startguthaben erstelle
-* **Then** wird das Konto mit einem Saldo von `15000` Cents gespeichert.
+* **Then** wird das Konto im Status `ACTIVE` mit einem Saldo von `15000` Cents gespeichert.
 * **And** eine Erstellung mit negativem Startguthaben (z. B. `-100` Cents) wird mit einer Fehlermeldung abgelehnt.
 
 ---
@@ -94,7 +153,7 @@ Die folgenden User Stories bilden die direkte Grundlage für die späteren **End
 
 **Akzeptanzkriterien:**
 * **Given** das Konto `12345678` existiert bereits (aktiv oder geschlossen) im System
-* **When** ich versuche ein Konto mit `00000000`, `1234` (nicht 8 Ziffern) oder `12345678` (Duplikat) zu eröffnen
+* **When** ich versuche ein Konto mit `00000000`, `1234` (nicht 8 Ziffern), `1234abcd` (keine reinen Ziffern) oder `12345678` (Duplikat) zu eröffnen
 * **Then** schlägt die Kontoeröffnung mit einer Fehlermeldung fehl und es wird kein neues Konto angelegt.
 
 ---
@@ -133,13 +192,13 @@ Die folgenden User Stories bilden die direkte Grundlage für die späteren **End
 ---
 
 ### `US-07`: Geld von einem Konto abheben (`REQ-005`, `REQ-014`, `REQ-017`, `REQ-020`)
-**Als** Bankmitarbeiter **möchte ich** einen positiven Betrag in Cents von einem aktiven Konto abheben, **um** dem Kunden Bargeld innerhalb seines Guthabens (inkl. Overdraft) auszuzahlen.
+**Als** Bankmitarbeiter **möchte ich** einen positiven Betrag in Cents von einem aktives Konto abheben, **um** dem Kunden Bargeld innerhalb seines Guthabens (inkl. Overdraft) auszuzahlen.
 
 **Akzeptanzkriterien:**
 * **Given** das aktive Konto `12345678` hat `10000` Cents Saldo und `0` Cents Overdraft-Limit
 * **When** ich `4000` Cents abhebe
 * **Then** beträgt der neue Kontostand `6000` Cents.
-* **And** eine Abhebung von `10001` Cents (über dem verfügbaren Rahmen) oder `0` Cents wird abgelehnt und der Saldo bleibt unverändert.
+* **And** eine Abhebung von `10001` Cents (über dem verfügbaren Rahmen), `0` Cents oder `-200` Cents wird abgelehnt und der Saldo bleibt unverändert.
 
 ---
 
@@ -181,3 +240,30 @@ Die folgenden User Stories bilden die direkte Grundlage für die späteren **End
 * **Given** die CLI-Anwendung wurde gestartet
 * **When** ich im Hauptmenü eine Aktion auswähle, die abgefragten Parameter eingebe und anschließend das Programm beende
 * **Then** führt das System die gewünschte Aktion aus, zeigt das Ergebnis bzw. eine verständliche Fehlermeldung auf der Konsole an und beendet sich sauber beim Beenden-Befehl.
+
+---
+
+## 2.4 Requirements Traceability Matrix (RTM)
+
+| Requirement | User Story / Architektur-Komponente | Nachweis / Verifikation |
+| :--- | :--- | :--- |
+| `REQ-001` | `US-01` (`BankingService.openAccount`) | Unit- & E2E-Test: Kontoeröffnung mit `0` Cents |
+| `REQ-002` | `US-02` (`BankingService.openAccount`) | Unit- & E2E-Test: Kontoeröffnung mit positivem Startguthaben |
+| `REQ-003` | `US-04` (`BankingService.getAccountDetails`) | Unit- & E2E-Test: Abfrage aller Kontodaten |
+| `REQ-004` | `US-05` (`Account.close`, `AccountStatus.CLOSED`) | Unit- & E2E-Test: Schließen bei Saldo `0`, ID bleibt belegt |
+| `REQ-005` | `US-07` (`Account.withdraw`) | Unit- & E2E-Test: Abhebung innerhalb des Guthabens |
+| `REQ-006` | `US-06` (`Account.deposit`) | Unit- & E2E-Test: Einzahlung positiver `long`-Beträge |
+| `REQ-007` | `US-08` (`Account.setOverdraftLimit`) | Unit- & E2E-Test: Überziehung bis zum gewährten Limit |
+| `REQ-008` | `US-09` (`BankingService.generateCustomerReport`) | Unit- & E2E-Test: Aggregation aller Konten eines Kundennamens |
+| `REQ-009` | `US-10` (`BankingService.generateBankReport`) | Unit- & E2E-Test: Aggregation aller Bankkonten |
+| `REQ-010` | `US-01`, `US-02`, `US-03` (`AccountId`, `existsById`) | Unit- & E2E-Test: Format (8 Ziffern $\neq$ `00000000`) & Eindeutigkeit |
+| `REQ-011` | Architektur 2.2.1 (`AccountRepository` / Mock) | Service-Tests mit Mock / `InMemoryAccountRepository` |
+| `REQ-012` | `US-11`, Architektur 2.2.1 (`CLI Frontend`) | E2E-Tests über die Konsolenschnittstelle |
+| `REQ-013` | `US-01`, `US-02`, `US-09` (`Account.customerName`) | Mehrere Konten unter demselben Kundennamen |
+| `REQ-014` | `US-06`, `US-07` (`Account.deposit`, `Account.withdraw`) | Unit-Test: Ablehnung von `0`-Cent-Transaktionen |
+| `REQ-015` | `US-04` (`AccountNotFoundException`) | Unit- & E2E-Test: Operation auf unbekannte Konto-ID |
+| `REQ-016` | `US-08` (`Account.setOverdraftLimit`) | Unit- & E2E-Test: Erhöhung und zulässige Reduzierung des Limits |
+| `REQ-017` | `US-07` (`InsufficientFundsException`) | Unit- & E2E-Test: Ablehnung bei Überschreitung Guthaben + Overdraft |
+| `REQ-018` | `US-02` (`InvalidAmountException`) | Unit- & E2E-Test: Ablehnung bei Startguthaben `< 0` |
+| `REQ-019` | `US-08` (`InvalidAmountException`) | Unit- & E2E-Test: Ablehnung bei Overdraft-Limit `< 0` |
+| `REQ-020` | `US-05` (`AccountClosedException`) | Unit- & E2E-Test: Ablehnung aller Operationen bei Status `CLOSED` |
