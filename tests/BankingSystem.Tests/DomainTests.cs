@@ -1,0 +1,174 @@
+using BankingSystem.Domain;
+
+namespace BankingSystem.Tests;
+
+public sealed class DomainTests
+{
+    [Theory]
+    [InlineData("00000000")]
+    [InlineData("1234567")]
+    [InlineData("123456789")]
+    [InlineData("1234abcd")]
+    [InlineData(null)]
+    public void AccountId_RejectsInvalidValues(string? value)
+    {
+        Assert.Throws<InvalidAccountIdException>(() => new AccountId(value));
+    }
+
+    [Theory]
+    [InlineData("00000001")]
+    [InlineData("01234567")]
+    [InlineData("99999999")]
+    public void AccountId_AcceptsEightDigitNonzeroValues(string value)
+    {
+        Assert.Equal(value, new AccountId(value).Value);
+    }
+
+    [Fact]
+    public void DefaultAccountIdCannotBeUsedToCreateAnAccount()
+    {
+        Assert.Throws<InvalidAccountIdException>(() =>
+            new Account(default, "Max Mustermann", 0));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    public void Account_RejectsNegativeInitialBalance(long initialBalance)
+    {
+        Assert.Throws<InvalidAmountException>(() => CreateAccount(initialBalance));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Account_AcceptsZeroAndPositiveInitialBalance(long initialBalance)
+    {
+        var account = CreateAccount(initialBalance);
+
+        Assert.Equal(initialBalance, account.BalanceInCents);
+        Assert.Equal(0, account.OverdraftLimitInCents);
+        Assert.Equal(AccountStatus.ACTIVE, account.Status);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Account_RejectsEmptyCustomerName(string customerName)
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new Account(new AccountId("12345678"), customerName, 0));
+    }
+
+    [Fact]
+    public void Account_RejectsNullCustomerName()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new Account(new AccountId("12345678"), null!, 0));
+    }
+
+    [Fact]
+    public void Deposit_UpdatesBalanceInCents()
+    {
+        var account = CreateAccount(10_000);
+
+        account.Deposit(5_025);
+
+        Assert.Equal(15_025, account.BalanceInCents);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-500)]
+    public void Deposit_RejectsNonpositiveAmounts(long amount)
+    {
+        var account = CreateAccount(15_025);
+
+        Assert.Throws<InvalidAmountException>(() => account.Deposit(amount));
+        Assert.Equal(15_025, account.BalanceInCents);
+    }
+
+    [Fact]
+    public void Withdraw_AllowsWithdrawalWithinBalance()
+    {
+        var account = CreateAccount(10_000);
+
+        account.Withdraw(4_000);
+
+        Assert.Equal(6_000, account.BalanceInCents);
+    }
+
+    [Fact]
+    public void Withdraw_AllowsExactBalanceAndRejectsOneCentBeyond()
+    {
+        var account = CreateAccount(10_000);
+
+        account.Withdraw(10_000);
+
+        Assert.Equal(0, account.BalanceInCents);
+
+        var freshAccount = CreateAccount(10_000);
+        Assert.Throws<InsufficientFundsException>(() => freshAccount.Withdraw(10_001));
+        Assert.Equal(10_000, freshAccount.BalanceInCents);
+        Assert.Throws<InvalidAmountException>(() => freshAccount.Withdraw(0));
+        Assert.Equal(10_000, freshAccount.BalanceInCents);
+        Assert.Throws<InvalidAmountException>(() => freshAccount.Withdraw(-200));
+        Assert.Equal(10_000, freshAccount.BalanceInCents);
+    }
+
+    [Fact]
+    public void SetOverdraftLimit_AllowsWithdrawalUpToLimitAndRejectsInsufficientReduction()
+    {
+        var account = CreateAccount();
+        account.SetOverdraftLimit(50_000);
+        account.Withdraw(30_000);
+
+        Assert.Equal(-30_000, account.BalanceInCents);
+        Assert.Throws<InsufficientFundsException>(() => account.SetOverdraftLimit(20_000));
+        Assert.Throws<InvalidAmountException>(() => account.SetOverdraftLimit(-100));
+        Assert.Equal(50_000, account.OverdraftLimitInCents);
+    }
+
+    [Fact]
+    public void SetOverdraftLimit_AllowsLimitEqualToCurrentOverdraft()
+    {
+        var account = CreateAccount();
+        account.SetOverdraftLimit(50_000);
+        account.Withdraw(30_000);
+
+        account.SetOverdraftLimit(30_000);
+
+        Assert.Equal(30_000, account.OverdraftLimitInCents);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void Close_RejectsNonzeroBalance(long balance)
+    {
+        var account = CreateAccount(Math.Max(balance, 0));
+        if (balance < 0)
+        {
+            account.SetOverdraftLimit(1);
+            account.Withdraw(1);
+        }
+
+        Assert.Throws<InvalidOperationException>(() => account.Close());
+        Assert.Equal(AccountStatus.ACTIVE, account.Status);
+    }
+
+    [Fact]
+    public void Close_SucceedsAtZeroAndClosedAccountRejectsAllMutations()
+    {
+        var account = CreateAccount();
+        account.Close();
+
+        Assert.Equal(AccountStatus.CLOSED, account.Status);
+        Assert.Throws<AccountClosedException>(() => account.Deposit(1));
+        Assert.Throws<AccountClosedException>(() => account.Withdraw(1));
+        Assert.Throws<AccountClosedException>(() => account.SetOverdraftLimit(1));
+        Assert.Throws<AccountClosedException>(() => account.Close());
+    }
+
+    private static Account CreateAccount(long initialBalance = 0) =>
+        new(new AccountId("12345678"), "Max Mustermann", initialBalance);
+}

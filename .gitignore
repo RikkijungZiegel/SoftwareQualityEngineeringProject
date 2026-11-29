@@ -1,0 +1,19 @@
+# Build output
+**/bin/
+**/obj/
+artifacts/
+
+# Test and coverage output
+**/TestResults/
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+*.cobertura.xml
+
+# Visual Studio user-specific files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
