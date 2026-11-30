@@ -70,4 +70,38 @@ public sealed class BankingServiceTests
         Assert.Equal(AccountStatus.CLOSED, account.Status);
         Assert.Same(account, repository.FindById(account.AccountId));
     }
+
+    [Fact]
+    public void GenerateCustomerReport_ReturnsMatchingAccountsAndTotal()
+    {
+        var repository = new InMemoryAccountRepository();
+        var service = new BankingService(repository);
+        service.OpenAccount("11111111", "Max Mustermann", 10_000);
+        service.OpenAccount("22222222", "Max Mustermann", 0);
+        service.SetOverdraftLimit("22222222", 2_500);
+        service.Withdraw("22222222", 2_500);
+
+        var report = service.GenerateCustomerReport("mAx MuStErMaNn");
+
+        Assert.Equal("mAx MuStErMaNn", report.CustomerName);
+        Assert.Equal(2, report.Accounts.Count);
+        Assert.Equal(7_500, report.TotalBalanceInCents);
+    }
+
+    [Fact]
+    public void GenerateBankReport_ReturnsEveryAccountAndTotal()
+    {
+        var repository = new InMemoryAccountRepository();
+        var service = new BankingService(repository);
+        service.OpenAccount("11111111", "Max Mustermann", 10_000);
+        service.OpenAccount("22222222", "Ada Lovelace", 20_000);
+        service.OpenAccount("33333333", "Grace Hopper", 0);
+        service.SetOverdraftLimit("33333333", 5_000);
+        service.Withdraw("33333333", 5_000);
+
+        var report = service.GenerateBankReport();
+
+        Assert.Equal(3, report.Accounts.Count);
+        Assert.Equal(25_000, report.TotalBankBalanceInCents);
+    }
 }

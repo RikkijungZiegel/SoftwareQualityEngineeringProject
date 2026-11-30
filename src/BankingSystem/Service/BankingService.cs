@@ -41,6 +41,19 @@ public sealed class BankingService
     public void SetOverdraftLimit(string accountId, long newLimitInCents) =>
         GetAccount(accountId).SetOverdraftLimit(newLimitInCents);
 
+    public CustomerReport GenerateCustomerReport(string customerName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(customerName);
+        var accounts = _accountRepository.FindByCustomerName(customerName);
+        return new CustomerReport(customerName, accounts);
+    }
+
+    public BankReport GenerateBankReport()
+    {
+        var accounts = _accountRepository.FindAll();
+        return new BankReport(accounts);
+    }
+
     private Account GetAccount(string accountId)
     {
         var id = new AccountId(accountId);
