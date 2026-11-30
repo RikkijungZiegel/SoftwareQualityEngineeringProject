@@ -37,6 +37,31 @@ public sealed class BankingCliTests
         Assert.Contains("Goodbye.", output);
     }
 
+    [Fact]
+    public void Run_DepositsAndWithdrawsThenShowsUpdatedReports()
+    {
+        var output = RunCli(
+            "1",
+            "12345678",
+            "Max Mustermann",
+            "1000",
+            "4",
+            "12345678",
+            "500",
+            "5",
+            "12345678",
+            "200",
+            "7",
+            "Max Mustermann",
+            "8",
+            "0");
+
+        Assert.Contains("Customer: Max Mustermann", output);
+        Assert.Contains("Total balance: 1300 cents", output);
+        Assert.Contains("Total bank balance: 1300 cents", output);
+        Assert.Contains("12345678: Max Mustermann, 1300 cents, ACTIVE", output);
+    }
+
     private static string RunCli(params string[] inputs)
     {
         var bankingService = new BankingService(new InMemoryAccountRepository());
