@@ -22,7 +22,7 @@ public sealed class BankingCliTests
     private const string Quit = "0";
 
     private readonly InMemoryAccountRepository _repository = new();
-    private readonly SequentialAccountIdGenerator _idGenerator = new();
+    private SequentialAccountIdGenerator _idGenerator = new();
 
     [Fact]
     [Trait("TC", "TC-25")]
@@ -272,6 +272,35 @@ public sealed class BankingCliTests
         Run(Open, "Max Mustermann", "abc", null, "40,00", Quit);
 
         Assert.Empty(_repository.FindAll());
+    }
+
+    [Fact]
+    [Trait("TC", "TC-30")]
+    public void CustomerReport_ForAnUnknownCustomer_IsEmptyWithATotalOfZero()
+    {
+        Run(Open, "Max Mustermann", "150,25", Quit);
+
+        var output = Run(CustomerReport, "Erika Musterfrau", Quit);
+
+        Assert.Contains("0,00", output);
+        Assert.DoesNotContain("00000001", output);
+        AssertReadable(output);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-30")]
+    public void Open_WithNoIdentityLeft_IsRefusedReadablyAndCreatesNoAccount()
+    {
+        _idGenerator = new SequentialAccountIdGenerator(new AccountId("99999999"));
+
+        var output = Run(
+            Open, "Max Mustermann", "0,00",
+            Open, "Erika Musterfrau", "0,00",
+            Deposit, "99999999", "10,00", Quit);
+
+        Assert.Contains(new AccountIdSpaceExhaustedException().Message, output);
+        AssertReadable(output);
+        Assert.Equal(1_000, Assert.Single(_repository.FindAll()).BalanceInCents);
     }
 
     /// <summary>Runs one session over the accounts of the earlier ones and returns what it showed.</summary>
