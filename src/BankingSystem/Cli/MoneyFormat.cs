@@ -45,4 +45,14 @@ public static class MoneyFormat
             return false;
         }
     }
+
+    /// <summary>Shows cents as euros with two decimals and <c>,</c> as the separator.</summary>
+    public static string Format(long cents)
+    {
+        // The sign is written separately: below one euro the quotient is 0 and would lose it.
+        var sign = cents < 0 ? "-" : "";
+        var euros = Math.Abs(cents / 100);
+        var fraction = Math.Abs(cents % 100);
+        return string.Create(CultureInfo.InvariantCulture, $"{sign}{euros},{fraction:D2}");
+    }
 }

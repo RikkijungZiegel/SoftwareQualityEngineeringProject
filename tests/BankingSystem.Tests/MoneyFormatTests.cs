@@ -84,4 +84,31 @@ public sealed class MoneyFormatTests
         Assert.False(MoneyFormat.TryParseCents(input, out var cents));
         Assert.Equal(0, cents);
     }
+
+    [Theory]
+    [Trait("TC", "TC-15")]
+    [InlineData(0, "0,00")]
+    [InlineData(1, "0,01")]
+    [InlineData(10, "0,10")]
+    [InlineData(99, "0,99")]
+    [InlineData(100, "1,00")]
+    [InlineData(2_500, "25,00")]
+    [InlineData(15_025, "150,25")]
+    [InlineData(1_000_000_000_000, "10000000000,00")]
+    public void Format_OfAnAmount_ShowsTwoDecimals(long cents, string expected)
+    {
+        Assert.Equal(expected, MoneyFormat.Format(cents));
+    }
+
+    [Theory]
+    [Trait("TC", "TC-15")]
+    [InlineData(-1, "-0,01")]
+    [InlineData(-50, "-0,50")]
+    [InlineData(-30_000, "-300,00")]
+    [InlineData(-30_005, "-300,05")]
+    [InlineData(long.MinValue, "-92233720368547758,08")]
+    public void Format_OfANegativeAmount_ShowsOneLeadingSign(long cents, string expected)
+    {
+        Assert.Equal(expected, MoneyFormat.Format(cents));
+    }
 }
