@@ -162,15 +162,15 @@ public sealed class BankingCli
 
         var report = _bankingService.GenerateCustomerReport(customerName);
         _output.WriteLine($"Customer: {report.CustomerName}");
-        WriteAccounts(report.Accounts);
-        _output.WriteLine($"Total balance: {report.TotalBalanceInCents} cents");
+        WriteAccounts(report.Summary.Accounts);
+        _output.WriteLine($"Total balance: {report.Summary.TotalInCents} cents");
     }
 
     private void ShowBankReport()
     {
         var report = _bankingService.GenerateBankReport();
-        WriteAccounts(report.Accounts);
-        _output.WriteLine($"Total bank balance: {report.TotalBankBalanceInCents} cents");
+        WriteAccounts(report.Summary.Accounts);
+        _output.WriteLine($"Total bank balance: {report.Summary.TotalInCents} cents");
     }
 
     private void WriteAccounts(IReadOnlyList<Account> accounts)

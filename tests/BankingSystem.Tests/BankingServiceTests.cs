@@ -84,8 +84,8 @@ public sealed class BankingServiceTests
         var report = service.GenerateCustomerReport("mAx MuStErMaNn");
 
         Assert.Equal("mAx MuStErMaNn", report.CustomerName);
-        Assert.Equal(2, report.Accounts.Count);
-        Assert.Equal(7_500, report.TotalBalanceInCents);
+        Assert.Equal(2, report.Summary.Accounts.Count);
+        Assert.Equal(7_500, report.Summary.TotalInCents);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class BankingServiceTests
 
         var report = service.GenerateBankReport();
 
-        Assert.Equal(3, report.Accounts.Count);
-        Assert.Equal(25_000, report.TotalBankBalanceInCents);
+        Assert.Equal(3, report.Summary.Accounts.Count);
+        Assert.Equal(25_000, report.Summary.TotalInCents);
     }
 }

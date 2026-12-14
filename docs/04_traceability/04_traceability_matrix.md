@@ -42,7 +42,7 @@ answers it.
 | `REQ-027` | US-05 | TC-09, TC-22 | `Account.Close` | `Close_AtPositiveBalance_IsRejectedAndStatusUnchanged`, `Close_AtNegativeBalance_IsRejectedAndStatusUnchanged` | TC-09 | |
 | `REQ-028` | US-12 | TC-10 | `Account`, `AccountStatus` | `ClosedAccount_AfterEveryOperation_RemainsClosed` | TC-10 | ✓ |
 | `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | `IAccountReader`, `InMemoryAccountRepository` | `FindAll_WithActiveAndClosedAccounts_ReturnsBoth`, `FindById_ForAClosedAccount_ReturnsIt` | TC-18 | |
-| `REQ-030` | US-09, US-10 | TC-11, TC-23, TC-24 | | | | |
+| `REQ-030` | US-09, US-10 | TC-11, TC-23, TC-24 | `BalanceSummary.Of` | `Of_AccountsInAnyOrder_ListsThemByAscendingIdentity`, `Of_OneOrMoreAccounts_TotalsTheirBalances` | TC-11 | |
 | `REQ-031` | US-13 | TC-12 | | | | |
 | `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor, `Account.Deposit`, `Account.SetOverdraftLimit` | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected`, `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance`, `Deposit_BeyondMaximumBalance_IsRejectedAndBalanceUnchanged`, `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet`, `SetOverdraftLimit_AboveMaximum_IsRejectedAndLimitUnchanged` | TC-02, TC-04, TC-07 | ✓ |
 | `REQ-033` | US-15 | TC-13, TC-14, TC-15 | | | | |

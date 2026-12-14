@@ -44,14 +44,13 @@ public sealed class BankingService
     public CustomerReport GenerateCustomerReport(string customerName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(customerName);
-        var accounts = _accountRepository.FindAll().Where(account => account.IsHeldBy(customerName)).ToArray();
-        return new CustomerReport(customerName, accounts);
+        var accounts = _accountRepository.FindAll().Where(account => account.IsHeldBy(customerName));
+        return new CustomerReport(customerName, BalanceSummary.Of(accounts));
     }
 
     public BankReport GenerateBankReport()
     {
-        var accounts = _accountRepository.FindAll();
-        return new BankReport(accounts);
+        return new BankReport(BalanceSummary.Of(_accountRepository.FindAll()));
     }
 
     private Account GetAccount(string accountId)
