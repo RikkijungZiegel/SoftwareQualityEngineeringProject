@@ -114,7 +114,11 @@ as a requirement marked **[TEAM DECISION]**.
 
 ### 1.3.3 Customer assignment
 
-13. **`REQ-013` (F / A-REQ):** The system shall assign every account to exactly one customer name.
+13. **`REQ-013` (F / A-REQ):** The system shall assign every account to exactly one customer name that
+    is not empty once trimmed, and shall reject the opening of an account otherwise.
+    *Derived from `Q-10`: a customer is identified by the name on the account, so an empty name
+    identifies no one and would aggregate every such account into a single customer in the reports of
+    `REQ-008`. No maximum length or character restriction is specified; neither is required.*
 
 14. **`REQ-024` (F):** The system shall permit multiple accounts to be assigned to the same customer
     name.
