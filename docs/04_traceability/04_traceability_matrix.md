@@ -33,7 +33,7 @@ answers it.
 | `REQ-018` | US-02 | TC-02 | `Account` constructor | `Account_WithNegativeInitialBalance_IsRejected` | TC-02 | ✓ |
 | `REQ-019` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_ToNegativeAmount_IsRejectedAndLimitUnchanged` | TC-07 | ✓ |
 | `REQ-020` | US-05, US-12 | TC-10, TC-22 | `Account`, `AccountStatus` | `Deposit_OnClosedAccount_IsRejectedWhateverTheAmount`, `Withdraw_OnClosedAccount_IsRejectedWhateverTheAmount`, `SetOverdraftLimit_OnClosedAccount_IsRejectedWhateverTheLimit`, `Close_OnClosedAccount_IsRejected` | TC-10 | |
-| `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | | |
+| `REQ-021` | US-01, US-03 | TC-16, TC-21 | `IAccountIdGenerator`, `SequentialAccountIdGenerator` | `Next_OnANewGenerator_IssuesIdentitiesFromOne` | TC-16 | |
 | `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged`, `Withdraw_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 | ✓ |
 | `REQ-023` | - | TC-19 | | | | |
 | `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach` | TC-03 | |
@@ -49,7 +49,7 @@ answers it.
 | `REQ-034` | US-15 | review only | | | | |
 | `REQ-035` | US-15 | TC-13 | | | | |
 | `REQ-037` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_OnAnyActiveAccount_IsGranted` | TC-07 | ✓ |
-| `REQ-038` | US-03 | TC-16 | | | | |
+| `REQ-038` | US-03 | TC-16 | `SequentialAccountIdGenerator` | `Next_OnANewGenerator_IssuesIdentitiesFromOne`, `Next_CalledRepeatedly_IssuesStrictlyIncreasingIdentities`, `Next_PrimedWithAnIdentity_IssuesItAndThenItsSuccessor` | TC-16 | ✓ |
 | `REQ-039` | US-16 | TC-17 | | | | |
 
 ## Not verified by test
