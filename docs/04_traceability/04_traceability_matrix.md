@@ -1,8 +1,8 @@
 # Traceability Matrix
 
 Living document. Each commit fills the type, test method and commit cells for the requirements it
-covers, in the same commit as the code - never as a catch-up pass. A requirement is complete when no
-cell in its row is empty.
+covers, in the same commit as the code - never as a catch-up pass. A requirement is ticked as done only
+when every test case in its row has a test method; filled cells alone mean it is partly covered.
 
 The commit column holds the test case id from the commit subject, not a hash: a commit cannot contain
 its own hash. Resolve a row to its commit with `git log --grep "TC-05"`.
@@ -11,46 +11,46 @@ The reverse direction - every piece of code linked to at least one requirement -
 each public type names its requirements in an XML doc `<remarks>` tag, so `grep -r "REQ-005" src/`
 answers it.
 
-| Requirement | User story | Test case | Type | Test method | Commit |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `REQ-001` | US-01 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WhenCreated_KeepsTheGivenIdentity`, `Account_WhenCreated_IsActive`, `Account_WhenCreated_HasNoOverdraftLimit` | TC-02 |
-| `REQ-002` | US-02 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance` | TC-02 |
-| `REQ-003` | US-04 | TC-20 | | | |
-| `REQ-004` | US-05 | TC-08, TC-22 | `Account.Close`, `AccountStatus` | `Close_AtZeroBalance_MarksTheAccountClosed`, `Close_AtZeroBalanceWithOverdraftLimit_MarksTheAccountClosed` | TC-08 |
-| `REQ-005` | US-07 | TC-05, TC-22 | `Account.Withdraw` | `Withdraw_WithinAvailableFunds_DecreasesBalance`, `Withdraw_AtExactlyAvailableFunds_Succeeds` | TC-05 |
-| `REQ-006` | US-06 | TC-04 | `Account.Deposit` | `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance` | TC-04 |
-| `REQ-007` | US-08 | TC-07, TC-22 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet` | TC-07 |
-| `REQ-008` | US-09, US-13 | TC-23 | | | |
-| `REQ-009` | US-10 | TC-24 | | | |
-| `REQ-010` | US-03 | TC-01 | `AccountId` | `AccountId_WithEightDigitsNotAllZero_IsAccepted`, `AccountId_WithInvalidFormat_IsRejected`, `Account_WithUninitialisedAccountId_IsRejected` | TC-01 |
-| `REQ-011` | - | TC-18 | | | |
-| `REQ-012` | US-11 | TC-25 – TC-30 | | | |
-| `REQ-013` | US-01, US-02 | TC-03 | `Account` constructor | `Account_WithNonEmptyCustomerName_KeepsTheNameTrimmed`, `Account_WithCustomerNameEmptyAfterTrimming_IsRejected`, `Account_WithEmptyNameAndNegativeBalance_IsRejectedForTheName` | TC-03 |
-| `REQ-014` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfZero_IsRejectedAndBalanceUnchanged`, `Withdraw_OfZero_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 |
-| `REQ-015` | US-04 | TC-20 | | | |
-| `REQ-016` | US-08 | TC-07, TC-22 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_RaisedOrLoweredToTheCurrentOverdraft_IsChanged`, `SetOverdraftLimit_BelowTheCurrentOverdraft_IsRejectedAndLimitUnchanged` | TC-07 |
-| `REQ-017` | US-07 | TC-05 | `Account.Withdraw` | `Withdraw_BeyondAvailableFunds_IsRejectedAndBalanceUnchanged` | TC-05 |
-| `REQ-018` | US-02 | TC-02 | `Account` constructor | `Account_WithNegativeInitialBalance_IsRejected` | TC-02 |
-| `REQ-019` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_ToNegativeAmount_IsRejectedAndLimitUnchanged` | TC-07 |
-| `REQ-020` | US-05, US-12 | TC-10, TC-22 | `Account`, `AccountStatus` | `Deposit_OnClosedAccount_IsRejectedWhateverTheAmount`, `Withdraw_OnClosedAccount_IsRejectedWhateverTheAmount`, `SetOverdraftLimit_OnClosedAccount_IsRejectedWhateverTheLimit`, `Close_OnClosedAccount_IsRejected` | TC-10 |
-| `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | |
-| `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged`, `Withdraw_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 |
-| `REQ-023` | - | TC-19 | | | |
-| `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach` | TC-03 |
-| `REQ-025` | - | review only | | | |
-| `REQ-026` | US-09 | TC-03 | `Account.IsHeldBy` | `IsHeldBy_SameNameIgnoringCaseAndSurroundingWhitespace_IsTrue`, `IsHeldBy_DifferentName_IsFalse` | TC-03 |
-| `REQ-027` | US-05 | TC-09, TC-22 | `Account.Close` | `Close_AtPositiveBalance_IsRejectedAndStatusUnchanged`, `Close_AtNegativeBalance_IsRejectedAndStatusUnchanged` | TC-09 |
-| `REQ-028` | US-12 | TC-10 | `Account`, `AccountStatus` | `ClosedAccount_AfterEveryOperation_RemainsClosed` | TC-10 |
-| `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | | | |
-| `REQ-030` | US-09, US-10 | TC-11, TC-23 | | | |
-| `REQ-031` | US-13 | TC-12 | | | |
-| `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor, `Account.Deposit`, `Account.SetOverdraftLimit` | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected`, `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance`, `Deposit_BeyondMaximumBalance_IsRejectedAndBalanceUnchanged`, `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet`, `SetOverdraftLimit_AboveMaximum_IsRejectedAndLimitUnchanged` | TC-02, TC-04, TC-07 |
-| `REQ-033` | US-15 | TC-13, TC-14, TC-15 | | | |
-| `REQ-034` | US-15 | review only | | | |
-| `REQ-035` | US-15 | TC-13 | | | |
-| `REQ-037` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_OnAnyActiveAccount_IsGranted` | TC-07 |
-| `REQ-038` | US-03 | TC-16 | | | |
-| `REQ-039` | US-16 | TC-17 | | | |
+| Requirement | User story | Test case | Type | Test method | Commit | Done |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| `REQ-001` | US-01 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WhenCreated_KeepsTheGivenIdentity`, `Account_WhenCreated_IsActive`, `Account_WhenCreated_HasNoOverdraftLimit` | TC-02 | ✓ |
+| `REQ-002` | US-02 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance` | TC-02 | ✓ |
+| `REQ-003` | US-04 | TC-20 | | | | |
+| `REQ-004` | US-05 | TC-08, TC-22 | `Account.Close`, `AccountStatus` | `Close_AtZeroBalance_MarksTheAccountClosed`, `Close_AtZeroBalanceWithOverdraftLimit_MarksTheAccountClosed` | TC-08 | |
+| `REQ-005` | US-07 | TC-05, TC-22 | `Account.Withdraw` | `Withdraw_WithinAvailableFunds_DecreasesBalance`, `Withdraw_AtExactlyAvailableFunds_Succeeds` | TC-05 | |
+| `REQ-006` | US-06 | TC-04 | `Account.Deposit` | `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance` | TC-04 | ✓ |
+| `REQ-007` | US-08 | TC-07, TC-22 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet` | TC-07 | |
+| `REQ-008` | US-09, US-13 | TC-23 | | | | |
+| `REQ-009` | US-10 | TC-24 | | | | |
+| `REQ-010` | US-03 | TC-01 | `AccountId` | `AccountId_WithEightDigitsNotAllZero_IsAccepted`, `AccountId_WithInvalidFormat_IsRejected`, `Account_WithUninitialisedAccountId_IsRejected` | TC-01 | ✓ |
+| `REQ-011` | - | TC-18 | | | | |
+| `REQ-012` | US-11 | TC-25 – TC-30 | | | | |
+| `REQ-013` | US-01, US-02 | TC-03 | `Account` constructor | `Account_WithNonEmptyCustomerName_KeepsTheNameTrimmed`, `Account_WithCustomerNameEmptyAfterTrimming_IsRejected`, `Account_WithEmptyNameAndNegativeBalance_IsRejectedForTheName` | TC-03 | ✓ |
+| `REQ-014` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfZero_IsRejectedAndBalanceUnchanged`, `Withdraw_OfZero_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 | ✓ |
+| `REQ-015` | US-04 | TC-20 | | | | |
+| `REQ-016` | US-08 | TC-07, TC-22 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_RaisedOrLoweredToTheCurrentOverdraft_IsChanged`, `SetOverdraftLimit_BelowTheCurrentOverdraft_IsRejectedAndLimitUnchanged` | TC-07 | |
+| `REQ-017` | US-07 | TC-05 | `Account.Withdraw` | `Withdraw_BeyondAvailableFunds_IsRejectedAndBalanceUnchanged` | TC-05 | ✓ |
+| `REQ-018` | US-02 | TC-02 | `Account` constructor | `Account_WithNegativeInitialBalance_IsRejected` | TC-02 | ✓ |
+| `REQ-019` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_ToNegativeAmount_IsRejectedAndLimitUnchanged` | TC-07 | ✓ |
+| `REQ-020` | US-05, US-12 | TC-10, TC-22 | `Account`, `AccountStatus` | `Deposit_OnClosedAccount_IsRejectedWhateverTheAmount`, `Withdraw_OnClosedAccount_IsRejectedWhateverTheAmount`, `SetOverdraftLimit_OnClosedAccount_IsRejectedWhateverTheLimit`, `Close_OnClosedAccount_IsRejected` | TC-10 | |
+| `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | | |
+| `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged`, `Withdraw_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 | ✓ |
+| `REQ-023` | - | TC-19 | | | | |
+| `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach` | TC-03 | |
+| `REQ-025` | - | review only | | | | |
+| `REQ-026` | US-09 | TC-03 | `Account.IsHeldBy` | `IsHeldBy_SameNameIgnoringCaseAndSurroundingWhitespace_IsTrue`, `IsHeldBy_DifferentName_IsFalse` | TC-03 | ✓ |
+| `REQ-027` | US-05 | TC-09, TC-22 | `Account.Close` | `Close_AtPositiveBalance_IsRejectedAndStatusUnchanged`, `Close_AtNegativeBalance_IsRejectedAndStatusUnchanged` | TC-09 | |
+| `REQ-028` | US-12 | TC-10 | `Account`, `AccountStatus` | `ClosedAccount_AfterEveryOperation_RemainsClosed` | TC-10 | ✓ |
+| `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | | | | |
+| `REQ-030` | US-09, US-10 | TC-11, TC-23, TC-24 | | | | |
+| `REQ-031` | US-13 | TC-12 | | | | |
+| `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor, `Account.Deposit`, `Account.SetOverdraftLimit` | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected`, `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance`, `Deposit_BeyondMaximumBalance_IsRejectedAndBalanceUnchanged`, `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet`, `SetOverdraftLimit_AboveMaximum_IsRejectedAndLimitUnchanged` | TC-02, TC-04, TC-07 | ✓ |
+| `REQ-033` | US-15 | TC-13, TC-14, TC-15 | | | | |
+| `REQ-034` | US-15 | review only | | | | |
+| `REQ-035` | US-15 | TC-13 | | | | |
+| `REQ-037` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_OnAnyActiveAccount_IsGranted` | TC-07 | ✓ |
+| `REQ-038` | US-03 | TC-16 | | | | |
+| `REQ-039` | US-16 | TC-17 | | | | |
 
 ## Not verified by test
 
