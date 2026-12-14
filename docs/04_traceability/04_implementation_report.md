@@ -49,10 +49,10 @@ Other commits use `docs:` or `chore:`. The matrix row names the test case rather
 commit cannot contain its own hash.
 
 **Test first, with one limit.** A test was written and seen to fail before the code satisfying it; where
-a type did not yet exist, failing meant not compiling. For 16 of the 31 cases the earlier code was
-already correct, so nothing could fail first - `TC-01`, `TC-05`, `TC-06`, `TC-08`, `TC-10`, `TC-12`,
-`TC-18`, `TC-20`, `TC-22`–`TC-24`, `TC-26`–`TC-28`, `TC-30`. For those, §4.3.2 is the evidence that the
-tests can fail at all.
+a type did not yet exist, failing meant not compiling. For 15 of the 31 cases the earlier code was
+already correct, or the test only combined finished parts, so nothing could fail first - `TC-01`,
+`TC-05`, `TC-06`, `TC-08`, `TC-10`, `TC-12`, `TC-18`, `TC-20`, `TC-22`–`TC-24`, `TC-26`–`TC-28`,
+`TC-30`. For those, §4.3.2 is the evidence that the tests can fail at all.
 
 ---
 
@@ -78,7 +78,7 @@ no floating-point or decimal type.
 Coverage shows a line ran, not that a test would notice if it were wrong. One rule at a time was broken
 in a throwaway copy and the suite re-run. **All 59 breaks were caught.** Identity 4, opening 6, deposit
 6, withdrawal 6, limit 6, closure 4, customer match 2, generator 4, repository 2, summary 2, report 1,
-service 5, amounts 8, CLI 3 - in each area the rule itself and its boundary either side.
+service 5, amounts 8, CLI 3 - for amounts and limits, the rule itself and its boundary on either side.
 
 It found a real gap: `TC-07`'s test for a negative overdraft limit used an account at a zero balance,
 where a later check rejects it anyway, so the test still passed with the rule removed. It now also uses
@@ -89,15 +89,15 @@ remains.
 
 ### 4.3.3 Why coverage alone was not enough
 
-`BankingService` as it stood at `a200d4a` had 99.23% line coverage *of that class*, while four of its
-operations never saved anything. The tests passed because the in-memory store returns live objects, so
-the change was visible without a save. Only a mock can show `Save` was not called. `TC-19` does, and
+`BankingService` as it stood at `a200d4a` had 100% line coverage, and the module 99.23%, while four of
+its operations never saved anything. The tests passed because the in-memory store returns live objects,
+so the change was visible without a save. Only a mock can show `Save` was not called. `TC-19` does, and
 records the account at the moment of the call, so saving too early fails as well.
 
 ### 4.3.4 Coverage gate on every commit
 
-The gate - 85% line, 80% branch - was run on all 66 commits. 54 pass, 10 predate the test project, and
-two fail:
+The gate - 85% line, 80% branch - was run on all 66 commits before this report. 54 pass, 10 predate
+the test project, and two fail:
 
 | Commit | Line | Branch | Reason |
 | :--- | :--- | :--- | :--- |
@@ -130,9 +130,10 @@ Two exemptions: `CA1707` in the test project, because the underscores in test na
 
 **Report totals can overflow - accepted.** Reachable within the system's own limits: the ID space allows
 99,999,999 accounts, and at the maximum balance each the total is about 10²⁰ against a `long` ceiling of
-9.2 × 10¹⁸. The limit is 9,223,373 accounts at the maximum, confirmed by a run. There is never a wrong
-total, because `Enumerable.Sum` is checked - but it does end the session, since the CLI catches only
-`DomainException`. ADR 10's claim that `REQ-032` prevents overflow holds per account, not for totals.
+9.2 × 10¹⁸. The total overflows from 9,223,373 accounts at the maximum, confirmed by a run. There is
+never a wrong total, because `Enumerable.Sum` is checked - but it does end the session, since the CLI
+catches only `DomainException`. ADR 10's claim that `REQ-032` prevents overflow holds per account, not
+for totals.
 
 **`REQ-038`, "issued sequentially" - ambiguous.** It can mean the generator issues in order, or that the
 resulting IDs have no gaps. We read it the first way, so this is not a deviation: a rejected opening uses
