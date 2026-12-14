@@ -61,12 +61,17 @@ them.
 
 ## Phase KPIs
 
-The brief counts test *methods*, not parameterised cases.
+The brief counts test *methods*, not parameterised cases, so every test figure here is a number of
+methods. The 115 methods run as 254 cases.
 
 | KPI | Value |
 | :--- | :--- |
 | Final requirements | 38 |
 | User stories | 16 |
-| Unit tests (test methods) | |
-| End-to-end tests | |
-| Code coverage, all tests | |
+| Unit tests (test methods) | 86 |
+| End-to-end tests (test methods) | 22 |
+| Code coverage, all tests | 100% line, 100% branch |
+| Integration tests (test methods) - *added, not a KPI of the brief* | 7 |
+
+Integration tests have their own row so that they inflate neither figure the brief names. Coverage
+excludes `Program.cs`, the composition root, as `docs/03_design/03_design.md` §3.1.3 specifies.
