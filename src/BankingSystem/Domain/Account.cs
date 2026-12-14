@@ -107,11 +107,8 @@ public sealed class Account
     }
 
     /// <summary>Whether the account belongs to the named customer, ignoring case and surrounding whitespace.</summary>
-    public bool IsHeldBy(string customerName)
-    {
-        ArgumentNullException.ThrowIfNull(customerName);
-        return string.Equals(CustomerName, customerName.Trim(), StringComparison.OrdinalIgnoreCase);
-    }
+    public bool IsHeldBy(string customerName) =>
+        string.Equals(CustomerName, customerName.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private void EnsureActive()
     {

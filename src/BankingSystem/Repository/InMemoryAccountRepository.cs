@@ -8,11 +8,7 @@ public sealed class InMemoryAccountRepository : IAccountRepository
 {
     private readonly Dictionary<AccountId, Account> _accounts = new();
 
-    public void Save(Account account)
-    {
-        ArgumentNullException.ThrowIfNull(account);
-        _accounts[account.Id] = account;
-    }
+    public void Save(Account account) => _accounts[account.Id] = account;
 
     public Account? FindById(AccountId id) =>
         _accounts.TryGetValue(id, out var account) ? account : null;
