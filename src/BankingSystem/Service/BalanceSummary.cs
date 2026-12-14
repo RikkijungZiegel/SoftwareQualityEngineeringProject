@@ -3,7 +3,7 @@ using BankingSystem.Domain;
 namespace BankingSystem.Service;
 
 /// <summary>A set of accounts in ascending order of identity, with the total of their balances.</summary>
-/// <remarks>Implements REQ-029, REQ-030.</remarks>
+/// <remarks>Implements REQ-029, REQ-030, REQ-031.</remarks>
 public sealed record BalanceSummary
 {
     public IReadOnlyList<Account> Accounts { get; }

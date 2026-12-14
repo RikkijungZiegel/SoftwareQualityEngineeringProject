@@ -36,6 +36,20 @@ public sealed class BalanceSummaryTests
         Assert.Equal(expectedTotal, BalanceSummary.Of(accounts).TotalInCents);
     }
 
+    [Fact]
+    [Trait("TC", "TC-12")]
+    public void Of_NoAccounts_ListsNone()
+    {
+        Assert.Empty(BalanceSummary.Of([]).Accounts);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-12")]
+    public void Of_NoAccounts_TotalsZero()
+    {
+        Assert.Equal(0, BalanceSummary.Of([]).TotalInCents);
+    }
+
     /// <summary>A negative balance is reached as a clerk would: by agreeing a limit and overdrawing.</summary>
     private static Account CreateAccount(string id, long balance = 0)
     {
