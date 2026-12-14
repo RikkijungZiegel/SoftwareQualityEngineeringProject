@@ -1,13 +1,13 @@
 # 2. Domain Model, User Stories & Architecture
 
-**Version v2.1** — derived from requirements baseline v2.0 (`docs/01_requirements/`), not from the
+**Version v2.1** - derived from requirements baseline v2.0 (`docs/01_requirements/`), not from the
 existing code. Where the implementation disagrees with §2.3, the implementation is what changes; those
 discrepancies are listed in §3 of `02_architecture_review.md`. Each section derives from the one before
 it. Diagrams are Mermaid so GitHub renders them inline.
 
 ---
 
-## 2.1 Domain Model — Problem Space
+## 2.1 Domain Model - Problem Space
 
 The banking domain itself, independent of any solution.
 
@@ -70,7 +70,7 @@ negotiated between customer and bank outside the system, which is why no eligibi
 (`NR-01`). The **Bank Clerk** is the only actor; the system has no other user (`ASM-01`).
 
 Deliberately absent, so that the absence reads as a decision: transaction history, transfers, interest
-and fees, customer identity beyond a name, overdraft eligibility, and currency — `NR-01` to `NR-06`,
+and fees, customer identity beyond a name, overdraft eligibility, and currency - `NR-01` to `NR-06`,
 with the homonym consequence accepted as `RISK-01`.
 
 ---
@@ -356,15 +356,15 @@ No deletion operation, so permanent retention of closed accounts is enforced by 
 Two things are deliberately **not** in this contract. Ordering is applied by `BalanceSummary.Of`
 (`REQ-030`). Selecting one customer's accounts is done by `ReportService` filtering `FindAll()` with
 `Account.IsHeldBy(name)`, which trims and ignores case (`REQ-024`, `REQ-026`). Keeping both out of the
-port means no adapter can define them for itself — the defect recorded as `DEF-ARC-08`.
+port means no adapter can define them for itself - the defect recorded as `DEF-ARC-08`.
 
 **`IAccountIdGenerator`** (`REQ-021`). `Next()` yields the next identity, issued by increment from
 `00000001` (`REQ-038`) and always satisfying `REQ-010`. Identities strictly increase and are never
 released, so none is issued twice. Past `99999999` it raises `AccountIdSpaceExhaustedException`
-(`REQ-039`). `SequentialAccountIdGenerator` accepts the identity to start from — a testability
+(`REQ-039`). `SequentialAccountIdGenerator` accepts the identity to start from - a testability
 requirement, since otherwise `US-16` could only be reached by opening 99,999,999 accounts.
 
-**Amount conversion** — `MoneyFormat`, static and dependency-free. Accepts euros and cents with exactly
+**Amount conversion** - `MoneyFormat`, static and dependency-free. Accepts euros and cents with exactly
 two decimal digits (`REQ-033`), separator `,` or `.` (`REQ-035`), rejecting anything else before
 converting; renders cents back in the same form. Integer arithmetic only, so no floating-point or
 decimal type ever holds a monetary value (`REQ-034`).
@@ -380,11 +380,12 @@ One per rejection path, so a test can tell which rule fired.
 | `AccountNotFoundException` | No account with that identity | `REQ-015` |
 | `AccountClosedException` | Operation on a closed account | `REQ-020`, `REQ-028` |
 | `AccountNotEmptyException` | Closure at a non-zero balance | `REQ-027` |
+| `InvalidCustomerNameException` | Customer name empty after trimming | `REQ-013` |
 | `InvalidAmountException` | Amount zero, negative, or beyond the maximum | `REQ-014`, `REQ-018`, `REQ-019`, `REQ-022`, `REQ-032` |
 | `InsufficientFundsException` | Withdrawal beyond balance plus limit | `REQ-017` |
 
 `DuplicateAccountIdException` is absent: with identities from a strictly increasing counter, never
-released, a duplicate cannot arise. `ExistsById` is absent from the reader for the same reason — it
+released, a duplicate cannot arise. `ExistsById` is absent from the reader for the same reason - it
 served only the duplicate check. Both return if an adapter ever accepts identities from outside.
 
 ---
@@ -395,17 +396,17 @@ served only the duplicate check. Both return if an adapter ever accepts identiti
 | :--- | :--- | :--- |
 | 1 | **When to abstract:** where the variation has a consumer today, or where it makes an otherwise-untestable requirement testable. Nowhere else. | Applied throughout, so each interface's presence or absence has a stated reason rather than being taste. |
 | 2 | **Layering:** four modules, dependencies inward, adapters behind ports. | Keeps the domain free of infrastructure, so invariants test without a double and the application module tests without a store (`REQ-011`, `REQ-023`). |
-| 3 | **Reports:** two records sharing one `BalanceSummary`. No `IReport`, no abstract `Report`. | Nothing consumes a report without knowing its kind — the CLI shows a customer name for one and not the other — so an abstraction would have no polymorphic consumer. The two do not differ in structure: both are accounts plus a total, and `REQ-029`/`REQ-030` apply identically. What differs is which accounts are selected, so a hierarchy would abstract the part that does not vary. *Rejected:* one `Report` parameterised by scope — more extensible, but loses the compiler's ability to reject a bank report where a customer report belongs. |
-| 4 | **Report assembly:** `BalanceSummary.Of(accounts)` is pure; accounts are passed in. | Ordering, totalling and the empty case then test with no double (`REQ-030`, `REQ-031`). *Note:* `ReportService` itself takes `IAccountReader` rather than accounts — having the CLI fetch would put data access in the presentation module, which decision 2 forbids. The purity that matters is in the assembly. |
+| 3 | **Reports:** two records sharing one `BalanceSummary`. No `IReport`, no abstract `Report`. | Nothing consumes a report without knowing its kind - the CLI shows a customer name for one and not the other - so an abstraction would have no polymorphic consumer. The two do not differ in structure: both are accounts plus a total, and `REQ-029`/`REQ-030` apply identically. What differs is which accounts are selected, so a hierarchy would abstract the part that does not vary. *Rejected:* one `Report` parameterised by scope - more extensible, but loses the compiler's ability to reject a bank report where a customer report belongs. |
+| 4 | **Report assembly:** `BalanceSummary.Of(accounts)` is pure; accounts are passed in. | Ordering, totalling and the empty case then test with no double (`REQ-030`, `REQ-031`). *Note:* `ReportService` itself takes `IAccountReader` rather than accounts - having the CLI fetch would put data access in the presentation module, which decision 2 forbids. The purity that matters is in the assembly. |
 | 5 | **Two application services,** neither referencing the other. | The requirements split cleanly between account operations and reporting, so each has one reason to change. Mutual reference would be a cycle, worse than one class. |
-| 6 | **Repository carries storage operations only.** | A `CloseAccount` on the port would move business logic into persistence — the error recorded as `DEF-ARC-08`. The entity enforces the rule; the port records the outcome. |
+| 6 | **Repository carries storage operations only.** | A `CloseAccount` on the port would move business logic into persistence - the error recorded as `DEF-ARC-08`. The entity enforces the rule; the port records the outcome. |
 | 7 | **Interface segregation:** `IAccountReader` and `IAccountWriter`, composed into `IAccountRepository`. | `ReportService` is a concrete client needing strictly less, so this is not speculative, and reports become statically incapable of mutating state. Stopped at two: of the two reads `ReportService` uses only `FindAll()`, so a finer split exists but has no client asking for it. |
-| 8 | **Account identity generated by the system,** behind `IAccountIdGenerator`, incrementing from `00000001`. | `REQ-010` makes uniqueness the system's obligation, which it cannot guarantee for a value supplied from outside (`REQ-021`). The port is justified by testability, not algorithm variety — `REQ-038` fixes the algorithm. `US-16` needs exhaustion rejected, and a primed generator tests it in milliseconds instead of 99 million accounts. *Rejected:* generation inside the repository, as a database sequence would do — `Account` requires a valid identity at construction, so the identity must exist before the entity and therefore before `Save`. |
+| 8 | **Account identity generated by the system,** behind `IAccountIdGenerator`, incrementing from `00000001`. | `REQ-010` makes uniqueness the system's obligation, which it cannot guarantee for a value supplied from outside (`REQ-021`). The port is justified by testability, not algorithm variety - `REQ-038` fixes the algorithm. `US-16` needs exhaustion rejected, and a primed generator tests it in milliseconds instead of 99 million accounts. *Rejected:* generation inside the repository, as a database sequence would do - `Account` requires a valid identity at construction, so the identity must exist before the entity and therefore before `Save`. |
 | 9 | **Uniqueness by monotonicity, not by a check.** | Identities strictly increase and are never released (soft delete), so `REQ-038` holds by construction; a defensive `ExistsById` would be unreachable code. Verified by testing that identities strictly increase. *Caveat:* a persistent adapter must seed the counter from the stored maximum, or the guarantee breaks across restarts. |
 | 10 | **Integer cents throughout,** with a maximum enforced in `Account`. | Integer arithmetic avoids rounding error (`Q-01`). The maximum of `REQ-032` is what prevents overflow; the integer width alone would only postpone it. |
-| 11 | **Amount conversion: `MoneyFormat`, no interface.** | Multi-currency is excluded by `NR-06`, and an interface would not help if it arrived: multi-currency breaks the *domain* — accounts would need a currency and `REQ-008`/`REQ-009` totals would stop meaning anything — while conversion is the part least affected. A pure total function is also the easiest thing here to test. *Extension point if ever needed:* a `Money` type in the domain, not the parsing boundary. |
+| 11 | **Amount conversion: `MoneyFormat`, no interface.** | Multi-currency is excluded by `NR-06`, and an interface would not help if it arrived: multi-currency breaks the *domain* - accounts would need a currency and `REQ-008`/`REQ-009` totals would stop meaning anything - while conversion is the part least affected. A pure total function is also the easiest thing here to test. *Extension point if ever needed:* a `Money` type in the domain, not the parsing boundary. |
 | 12 | **Account identity as a value object over a digit string,** not a number. | `REQ-010` constrains the digit string, so a number discards what must be checked: `long.TryParse` accepts `1` and `01` as readily as `00000001`, and all three would address one account, which `US-03` forbids. Validating the string first means string validation regardless, and the value object is where it cannot be skipped. Also, an identity and an amount would otherwise both be `long`, leaving `Deposit(long, long)` callable transposed. *Correction:* an earlier version justified this by the loss of leading zeros; that does not hold, since a stored number renders as `00000001` on output. |
-| 13 | **Customer name as a plain `string`,** trimmed and checked non-empty at construction; matching via `Account.IsHeldBy(name)`. No customer entity, no name type. | Customers are identified by name alone (`Q-10`, `REQ-013`, `REQ-025`), and `REQ-026` requires the matching rule in the domain, which `IsHeldBy` satisfies by putting it on the entity. *Rejected — a value object:* it would need trimmed case-insensitive equality, and every test double stubbing a lookup would depend on that equality being right; a stub set up with `"Phil S."` silently missing a call with `"phil s."` fails for a reason the output does not explain. *Rejected — a `FindByCustomerName(string)` port method:* C# string equality is ordinal, so the same mismatch returns, and whoever normalises first owns a business rule. Removing the method removes the problem instead of relocating it. *Cost:* reporting filters `FindAll()` in memory, acceptable while `REQ-011` forbids a store; a database adapter would want the filter pushed down. *Accepted consequence:* `RISK-01`. |
+| 13 | **Customer name as a plain `string`,** trimmed and checked non-empty at construction; matching via `Account.IsHeldBy(name)`. No customer entity, no name type. | Customers are identified by name alone (`Q-10`, `REQ-013`, `REQ-025`), and `REQ-026` requires the matching rule in the domain, which `IsHeldBy` satisfies by putting it on the entity. *Rejected - a value object:* it would need trimmed case-insensitive equality, and every test double stubbing a lookup would depend on that equality being right; a stub set up with `"Phil S."` silently missing a call with `"phil s."` fails for a reason the output does not explain. *Rejected - a `FindByCustomerName(string)` port method:* C# string equality is ordinal, so the same mismatch returns, and whoever normalises first owns a business rule. Removing the method removes the problem instead of relocating it. *Cost:* reporting filters `FindAll()` in memory, acceptable while `REQ-011` forbids a store; a database adapter would want the filter pushed down. *Accepted consequence:* `RISK-01`. |
 | 14 | **Soft delete via `AccountStatus`,** with no deletion operation on the port. | Guarantees identities are never reused (`REQ-010`) and closed accounts stay blocked with no route back (`REQ-004`, `REQ-020`, `REQ-028`). |
 
 ---
@@ -426,7 +427,7 @@ Test identifiers are assigned in the test design phase and added here then.
 | `REQ-008` | `US-09`, `US-13` | `ReportService.GenerateCustomerReport`, `CustomerReport` |
 | `REQ-009` | `US-10` | `ReportService.GenerateBankReport`, `BankReport` |
 | `REQ-010` | `US-03` | `AccountId` |
-| `REQ-011` | — (§2.3.2) | `InMemoryAccountRepository` |
+| `REQ-011` | - (§2.3.2) | `InMemoryAccountRepository` |
 | `REQ-012` | `US-11` | `BankingCli` |
 | `REQ-013` | `US-01`, `US-02` | `Account` constructor |
 | `REQ-014` | `US-06`, `US-07` | `Account` |
@@ -438,9 +439,9 @@ Test identifiers are assigned in the test design phase and added here then.
 | `REQ-020` | `US-05`, `US-12` | `Account`, `AccountStatus` |
 | `REQ-021` | `US-01`, `US-03` | `IAccountIdGenerator` |
 | `REQ-022` | `US-06`, `US-07` | `Account` |
-| `REQ-023` | — (§2.3.3) | `IAccountReader`, `IAccountWriter` |
+| `REQ-023` | - (§2.3.3) | `IAccountReader`, `IAccountWriter` |
 | `REQ-024` | `US-09` | `Account.IsHeldBy`, `ReportService` |
-| `REQ-025` | — (ADR 13) | `Account` |
+| `REQ-025` | - (ADR 13) | `Account` |
 | `REQ-026` | `US-09` | `Account.IsHeldBy` |
 | `REQ-027` | `US-05` | `Account.Close` |
 | `REQ-028` | `US-12` | `Account`, `AccountStatus` |
