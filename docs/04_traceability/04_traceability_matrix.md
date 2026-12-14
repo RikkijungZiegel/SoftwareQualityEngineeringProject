@@ -15,7 +15,7 @@ answers it.
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | `REQ-001` | US-01 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WhenCreated_KeepsTheGivenIdentity`, `Account_WhenCreated_IsActive`, `Account_WhenCreated_HasNoOverdraftLimit` | TC-02 | ✓ |
 | `REQ-002` | US-02 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance` | TC-02 | ✓ |
-| `REQ-003` | US-04 | TC-20 | | | | |
+| `REQ-003` | US-04 | TC-20 | `BankingService.GetAccountDetails` | `GetAccountDetails_ReturnsAllFiveFields`, `GetAccountDetails_OfAClosedAccount_ShowsItClosed` | TC-20 | ✓ |
 | `REQ-004` | US-05 | TC-08, TC-22 | `Account.Close`, `AccountStatus` | `Close_AtZeroBalance_MarksTheAccountClosed`, `Close_AtZeroBalanceWithOverdraftLimit_MarksTheAccountClosed` | TC-08 | |
 | `REQ-005` | US-07 | TC-05, TC-22 | `Account.Withdraw` | `Withdraw_WithinAvailableFunds_DecreasesBalance`, `Withdraw_AtExactlyAvailableFunds_Succeeds` | TC-05 | |
 | `REQ-006` | US-06 | TC-04 | `Account.Deposit` | `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance` | TC-04 | ✓ |
@@ -27,7 +27,7 @@ answers it.
 | `REQ-012` | US-11 | TC-25 – TC-30 | | | | |
 | `REQ-013` | US-01, US-02 | TC-03 | `Account` constructor | `Account_WithNonEmptyCustomerName_KeepsTheNameTrimmed`, `Account_WithCustomerNameEmptyAfterTrimming_IsRejected`, `Account_WithEmptyNameAndNegativeBalance_IsRejectedForTheName` | TC-03 | ✓ |
 | `REQ-014` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfZero_IsRejectedAndBalanceUnchanged`, `Withdraw_OfZero_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 | ✓ |
-| `REQ-015` | US-04 | TC-20 | | | | |
+| `REQ-015` | US-04 | TC-20 | `BankingService` | `GetAccountDetails_ForAnUnknownIdentity_IsRejected`, `Deposit_ForAnUnknownIdentity_IsRejected`, `Withdraw_ForAnUnknownIdentity_IsRejected`, `SetOverdraftLimit_ForAnUnknownIdentity_IsRejected`, `CloseAccount_ForAnUnknownIdentity_IsRejected` | TC-20 | ✓ |
 | `REQ-016` | US-08 | TC-07, TC-22 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_RaisedOrLoweredToTheCurrentOverdraft_IsChanged`, `SetOverdraftLimit_BelowTheCurrentOverdraft_IsRejectedAndLimitUnchanged` | TC-07 | |
 | `REQ-017` | US-07 | TC-05 | `Account.Withdraw` | `Withdraw_BeyondAvailableFunds_IsRejectedAndBalanceUnchanged` | TC-05 | ✓ |
 | `REQ-018` | US-02 | TC-02 | `Account` constructor | `Account_WithNegativeInitialBalance_IsRejected` | TC-02 | ✓ |

@@ -7,6 +7,9 @@ namespace BankingSystem.Tests;
 
 public sealed class BankingServiceTests
 {
+    /// <summary>Never stored, so the repository answers <c>null</c> for it.</summary>
+    private static readonly AccountId Unknown = new("99999999");
+
     private readonly Mock<IAccountRepository> _repository = new();
     private readonly Mock<IAccountIdGenerator> _generator = new();
     private readonly BankingService _service;
@@ -139,6 +142,68 @@ public sealed class BankingServiceTests
 
         Assert.Throws<InsufficientFundsException>(() => _service.Withdraw(account.Id, 10_001));
         Assert.Empty(saved);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-20")]
+    public void GetAccountDetails_ReturnsAllFiveFields()
+    {
+        var stored = new Account(new AccountId("00000001"), "Max Mustermann", 25_000);
+        stored.SetOverdraftLimit(10_000);
+        _repository.Setup(repository => repository.FindById(stored.Id)).Returns(stored);
+
+        var details = _service.GetAccountDetails(new AccountId("00000001"));
+
+        Assert.Equal("00000001", details.Id.Value);
+        Assert.Equal("Max Mustermann", details.CustomerName);
+        Assert.Equal(AccountStatus.ACTIVE, details.Status);
+        Assert.Equal(25_000, details.BalanceInCents);
+        Assert.Equal(10_000, details.OverdraftLimitInCents);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-20")]
+    public void GetAccountDetails_OfAClosedAccount_ShowsItClosed()
+    {
+        var stored = StoreAccount(0);
+        stored.Close();
+
+        Assert.Equal(AccountStatus.CLOSED, _service.GetAccountDetails(stored.Id).Status);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-20")]
+    public void GetAccountDetails_ForAnUnknownIdentity_IsRejected()
+    {
+        Assert.Throws<AccountNotFoundException>(() => _service.GetAccountDetails(Unknown));
+    }
+
+    [Fact]
+    [Trait("TC", "TC-20")]
+    public void Deposit_ForAnUnknownIdentity_IsRejected()
+    {
+        Assert.Throws<AccountNotFoundException>(() => _service.Deposit(Unknown, 1));
+    }
+
+    [Fact]
+    [Trait("TC", "TC-20")]
+    public void Withdraw_ForAnUnknownIdentity_IsRejected()
+    {
+        Assert.Throws<AccountNotFoundException>(() => _service.Withdraw(Unknown, 1));
+    }
+
+    [Fact]
+    [Trait("TC", "TC-20")]
+    public void SetOverdraftLimit_ForAnUnknownIdentity_IsRejected()
+    {
+        Assert.Throws<AccountNotFoundException>(() => _service.SetOverdraftLimit(Unknown, 1));
+    }
+
+    [Fact]
+    [Trait("TC", "TC-20")]
+    public void CloseAccount_ForAnUnknownIdentity_IsRejected()
+    {
+        Assert.Throws<AccountNotFoundException>(() => _service.CloseAccount(Unknown));
     }
 
     [Fact]
