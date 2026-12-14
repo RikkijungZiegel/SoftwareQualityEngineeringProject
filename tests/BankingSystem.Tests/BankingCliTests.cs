@@ -215,6 +215,65 @@ public sealed class BankingCliTests
         Assert.Equal(50_000, Stored("00000001").OverdraftLimitInCents);
     }
 
+    [Theory]
+    [Trait("TC", "TC-29")]
+    [InlineData("25,50")]
+    [InlineData("25.50")]
+    public void Amount_WithEitherSeparator_IsAcceptedAndShownWithAComma(string amount)
+    {
+        var output = Run(Open, "Max Mustermann", amount, Details, "00000001", Quit);
+
+        Assert.Equal(2_550, Stored("00000001").BalanceInCents);
+        Assert.Contains("25,50", output);
+        Assert.DoesNotContain("25.50", output);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-29")]
+    public void MalformedAmount_IsAskedForAgainUntilItIsValid()
+    {
+        Run(Open, "Max Mustermann", "25", "25,5", "25,555", "abc", "", "99999999999999999999,00", "40,00", Quit);
+
+        Assert.Equal(4_000, Stored("00000001").BalanceInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-29")]
+    [InlineData(Deposit, 14_000, 0)]
+    [InlineData(Withdraw, 6_000, 0)]
+    [InlineData(SetLimit, 10_000, 4_000)]
+    public void MalformedAmount_InAnOperationOnAnAccount_IsAskedForAgain(string choice, long balance, long limit)
+    {
+        Run(Open, "Max Mustermann", "100,00", Quit);
+
+        Run(choice, "00000001", "abc", "40,00", Quit);
+
+        Assert.Equal(balance, Stored("00000001").BalanceInCents);
+        Assert.Equal(limit, Stored("00000001").OverdraftLimitInCents);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-29")]
+    public void WellFormedNegativeAmount_IsRefusedByTheDomainAndNotAskedForAgain()
+    {
+        var output = Run(
+            Open, "Max Mustermann", "100,00",
+            Deposit, "00000001", "-5,00",
+            Deposit, "00000001", "1,00", Quit);
+
+        AssertReadable(output);
+        Assert.Equal(10_100, Stored("00000001").BalanceInCents);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-29")]
+    public void EndOfInput_WhileAnAmountIsAskedForAgain_EndsTheSession()
+    {
+        Run(Open, "Max Mustermann", "abc", null, "40,00", Quit);
+
+        Assert.Empty(_repository.FindAll());
+    }
+
     /// <summary>Runs one session over the accounts of the earlier ones and returns what it showed.</summary>
     private string Run(params string?[] lines)
     {

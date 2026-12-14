@@ -89,8 +89,7 @@ public sealed class BankingCli
     {
         _output.Write("Customer name: ");
         var customerName = ReadLine();
-        _output.Write("Initial balance (for example 25,00): ");
-        if (customerName is null || !TryReadAmount(out var balance))
+        if (customerName is null || !TryReadAmount("Initial balance (for example 25,00): ", out var balance))
         {
             return;
         }
@@ -139,8 +138,7 @@ public sealed class BankingCli
     {
         _output.Write("Account ID: ");
         var accountId = ReadLine();
-        _output.Write(amountPrompt);
-        if (accountId is null || !TryReadAmount(out var amount))
+        if (accountId is null || !TryReadAmount(amountPrompt, out var amount))
         {
             return;
         }
@@ -193,21 +191,26 @@ public sealed class BankingCli
         }
     }
 
-    private bool TryReadAmount(out long amount)
+    /// <summary>Asks until the amount is well formed. False only when the input ends.</summary>
+    private bool TryReadAmount(string prompt, out long amount)
     {
-        var input = ReadLine();
-        if (input is not null && MoneyFormat.TryParseCents(input, out amount))
+        while (true)
         {
-            return true;
-        }
+            _output.Write(prompt);
+            var input = ReadLine();
+            if (input is null)
+            {
+                amount = 0;
+                return false;
+            }
 
-        amount = 0;
-        if (!_inputEnded)
-        {
+            if (MoneyFormat.TryParseCents(input, out amount))
+            {
+                return true;
+            }
+
             _output.WriteLine("Invalid amount. Enter euros and cents, for example 25,00.");
         }
-
-        return false;
     }
 
     private string? ReadLine()
