@@ -85,6 +85,37 @@ public sealed class IntegrationTests
             summary.Accounts.Select(account => account.Status));
     }
 
+    [Fact]
+    [Trait("TC", "TC-24")]
+    public void BankReport_ListsEveryAccountInOrderOfIdentity()
+    {
+        OpenAccountsOfTwoCustomers();
+
+        var report = _reports.GenerateBankReport();
+
+        Assert.Equal(["00000001", "00000002", "00000003", "00000004"], Identities(report.Summary));
+    }
+
+    [Fact]
+    [Trait("TC", "TC-24")]
+    public void BankReport_TotalsTheHoldingsOfTheBank()
+    {
+        OpenAccountsOfTwoCustomers();
+
+        Assert.Equal(27_500, _reports.GenerateBankReport().Summary.TotalInCents);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-24")]
+    public void BankReport_ShowsTheStatusOfEachAccount()
+    {
+        OpenAccountsOfTwoCustomers();
+
+        Assert.Equal(
+            [AccountStatus.ACTIVE, AccountStatus.ACTIVE, AccountStatus.CLOSED, AccountStatus.ACTIVE],
+            _reports.GenerateBankReport().Summary.Accounts.Select(account => account.Status));
+    }
+
     /// <summary>
     /// The accounts of US-09, with a closed one and another customer's. Opened out of order, because the
     /// store returns them in the order they were saved, which would hide a missing sort.
