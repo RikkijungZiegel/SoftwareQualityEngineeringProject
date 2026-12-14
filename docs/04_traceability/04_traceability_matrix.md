@@ -2,7 +2,8 @@
 
 Living document. Each commit fills the type, test method and commit cells for the requirements it
 covers, in the same commit as the code - never as a catch-up pass. A requirement is ticked as done only
-when every test case in its row has a test method; filled cells alone mean it is partly covered.
+when every test case in its row has a test method; filled cells alone mean it is partly covered. The two
+requirements verified by review are ticked once reviewed, and have no commit.
 
 The commit column holds the test case id from the commit subject, not a hash: a commit cannot contain
 its own hash. Resolve a row to its commit with `git log --grep "TC-05"`.
@@ -37,7 +38,7 @@ answers it.
 | `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged`, `Withdraw_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 | ✓ |
 | `REQ-023` | - | TC-19 | `IAccountReader`, `IAccountWriter`, `BankingService` | `OpenAccount_SavesTheNewAccount`, `Deposit_SavesTheIncreasedBalance`, `Withdraw_SavesTheDecreasedBalance`, `SetOverdraftLimit_SavesTheNewLimit`, `CloseAccount_SavesTheClosedStatus`, `OpenAccount_WhenRejected_SavesNothing`, `Withdraw_WhenRejected_SavesNothing` | TC-19 | ✓ |
 | `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy`, `ReportService.GenerateCustomerReport` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach`, `CustomerReport_ListsThatCustomersAccountsInOrderOfIdentity` | TC-03, TC-23 | ✓ |
-| `REQ-025` | - | review only | | | | |
+| `REQ-025` | - | review only | `Account` | review (design §3.3.3) | | ✓ |
 | `REQ-026` | US-09 | TC-03 | `Account.IsHeldBy` | `IsHeldBy_SameNameIgnoringCaseAndSurroundingWhitespace_IsTrue`, `IsHeldBy_DifferentName_IsFalse` | TC-03 | ✓ |
 | `REQ-027` | US-05 | TC-09, TC-22 | `Account.Close`, `BankingService` | `Close_AtPositiveBalance_IsRejectedAndStatusUnchanged`, `Close_AtNegativeBalance_IsRejectedAndStatusUnchanged`, `AccountLifecycle_FromOpeningThroughOverdraftToClosure_EnforcesEveryRuleOnTheWay` | TC-09, TC-22 | ✓ |
 | `REQ-028` | US-12 | TC-10 | `Account`, `AccountStatus` | `ClosedAccount_AfterEveryOperation_RemainsClosed` | TC-10 | ✓ |
@@ -46,7 +47,7 @@ answers it.
 | `REQ-031` | US-13 | TC-12, TC-31 | `BalanceSummary.Of`, `ReportService.GenerateCustomerReport` | `Of_NoAccounts_ListsNone`, `Of_NoAccounts_TotalsZero`, `GenerateCustomerReport_ForANameWithNoAccounts_IsEmptyWithATotalOfZero` | TC-12, TC-31 | ✓ |
 | `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor, `Account.Deposit`, `Account.SetOverdraftLimit` | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected`, `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance`, `Deposit_BeyondMaximumBalance_IsRejectedAndBalanceUnchanged`, `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet`, `SetOverdraftLimit_AboveMaximum_IsRejectedAndLimitUnchanged` | TC-02, TC-04, TC-07 | ✓ |
 | `REQ-033` | US-15 | TC-13, TC-14, TC-15 | `MoneyFormat.TryParseCents`, `MoneyFormat.Format` | `TryParseCents_WithEitherSeparator_YieldsTheCents`, `TryParseCents_OfANegativeAmount_YieldsNegativeCents`, `TryParseCents_OfMalformedInput_IsRejected`, `TryParseCents_AtTheEndOfTheRepresentableRange_YieldsTheCents`, `TryParseCents_BeyondTheRepresentableRange_IsRejected`, `Format_OfAnAmount_ShowsTwoDecimals`, `Format_OfANegativeAmount_ShowsOneLeadingSign` | TC-13, TC-14, TC-15 | ✓ |
-| `REQ-034` | US-15 | review only | | | | |
+| `REQ-034` | US-15 | review only | `MoneyFormat` | review (design §3.3.3) | | ✓ |
 | `REQ-035` | US-15 | TC-13 | `MoneyFormat.TryParseCents` | `TryParseCents_WithEitherSeparator_YieldsTheCents` | TC-13 | ✓ |
 | `REQ-037` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_OnAnyActiveAccount_IsGranted` | TC-07 | ✓ |
 | `REQ-038` | US-03 | TC-16 | `SequentialAccountIdGenerator` | `Next_OnANewGenerator_IssuesIdentitiesFromOne`, `Next_CalledRepeatedly_IssuesStrictlyIncreasingIdentities`, `Next_PrimedWithAnIdentity_IssuesItAndThenItsSuccessor` | TC-16 | ✓ |
