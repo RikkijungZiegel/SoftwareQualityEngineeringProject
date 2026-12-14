@@ -381,7 +381,7 @@ One per rejection path, so a test can tell which rule fired.
 | `AccountClosedException` | Operation on a closed account | `REQ-020`, `REQ-028` |
 | `AccountNotEmptyException` | Closure at a non-zero balance | `REQ-027` |
 | `InvalidCustomerNameException` | Customer name empty after trimming | `REQ-013` |
-| `InvalidAmountException` | Amount zero, negative, or beyond the maximum | `REQ-014`, `REQ-018`, `REQ-019`, `REQ-022`, `REQ-032` |
+| `InvalidAmountException` | Amount zero, negative, or beyond the maximum | `REQ-014`, `REQ-016`, `REQ-018`, `REQ-019`, `REQ-022`, `REQ-032` |
 | `InsufficientFundsException` | Withdrawal beyond balance plus limit | `REQ-017` |
 
 `DuplicateAccountIdException` is absent: with identities from a strictly increasing counter, never
