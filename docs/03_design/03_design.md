@@ -53,7 +53,8 @@ boundary cases, measure, then inspect what remains uncovered and either cover it
 
 **Static analysis.** The .NET SDK analyzers run by default on `net10.0`. Both projects set
 `AnalysisMode=Recommended` and `TreatWarningsAsErrors=true`, so analyzer findings fail the build rather
-than scrolling past.
+than scrolling past. The test project alone exempts `CA1707`, because the underscores in test method
+names are deliberate.
 
 **Regression.** All tests pass before any merge; no open critical defect.
 
