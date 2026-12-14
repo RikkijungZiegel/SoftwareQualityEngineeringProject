@@ -50,7 +50,7 @@ answers it.
 | `REQ-035` | US-15 | TC-13 | | | | |
 | `REQ-037` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_OnAnyActiveAccount_IsGranted` | TC-07 | ✓ |
 | `REQ-038` | US-03 | TC-16 | `SequentialAccountIdGenerator` | `Next_OnANewGenerator_IssuesIdentitiesFromOne`, `Next_CalledRepeatedly_IssuesStrictlyIncreasingIdentities`, `Next_PrimedWithAnIdentity_IssuesItAndThenItsSuccessor` | TC-16 | ✓ |
-| `REQ-039` | US-16 | TC-17 | | | | |
+| `REQ-039` | US-16 | TC-17 | `SequentialAccountIdGenerator`, `AccountIdSpaceExhaustedException` | `Next_PrimedAtTheLastIdentity_IssuesIt`, `Next_AfterTheLastIdentity_IsRejected`, `Next_OnceExhausted_KeepsRejecting` | TC-17 | ✓ |
 
 ## Not verified by test
 

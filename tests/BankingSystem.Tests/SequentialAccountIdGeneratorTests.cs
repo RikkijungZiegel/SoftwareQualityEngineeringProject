@@ -41,4 +41,34 @@ public sealed class SequentialAccountIdGeneratorTests
 
         Assert.Equal([first, successor], issued);
     }
+
+    [Fact]
+    [Trait("TC", "TC-17")]
+    public void Next_PrimedAtTheLastIdentity_IssuesIt()
+    {
+        var generator = new SequentialAccountIdGenerator(new AccountId("99999999"));
+
+        Assert.Equal("99999999", generator.Next().Value);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-17")]
+    public void Next_AfterTheLastIdentity_IsRejected()
+    {
+        var generator = new SequentialAccountIdGenerator(new AccountId("99999999"));
+        generator.Next();
+
+        Assert.Throws<AccountIdSpaceExhaustedException>(() => generator.Next());
+    }
+
+    [Fact]
+    [Trait("TC", "TC-17")]
+    public void Next_OnceExhausted_KeepsRejecting()
+    {
+        var generator = new SequentialAccountIdGenerator(new AccountId("99999999"));
+        generator.Next();
+        Assert.Throws<AccountIdSpaceExhaustedException>(() => generator.Next());
+
+        Assert.Throws<AccountIdSpaceExhaustedException>(() => generator.Next());
+    }
 }

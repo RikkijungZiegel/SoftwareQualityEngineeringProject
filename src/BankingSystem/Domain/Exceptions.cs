@@ -3,7 +3,7 @@ namespace BankingSystem.Domain;
 /// <summary>Base of every rejection raised by a business rule, one subtype per rule.</summary>
 /// <remarks>
 /// Implements REQ-010, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-022,
-/// REQ-027, REQ-028, REQ-032 through its subtypes.
+/// REQ-027, REQ-028, REQ-032, REQ-039 through its subtypes.
 /// </remarks>
 public abstract class DomainException : Exception
 {
@@ -69,6 +69,16 @@ public class InvalidAccountIdException : DomainException
 {
     public InvalidAccountIdException(string? value)
         : base($"Account ID '{value}' must contain exactly 8 digits and cannot be '00000000'.")
+    {
+    }
+}
+
+/// <summary>Every valid account identity has been issued.</summary>
+/// <remarks>Implements REQ-039.</remarks>
+public class AccountIdSpaceExhaustedException : DomainException
+{
+    public AccountIdSpaceExhaustedException()
+        : base("No account ID is available; every valid ID has been issued.")
     {
     }
 }
