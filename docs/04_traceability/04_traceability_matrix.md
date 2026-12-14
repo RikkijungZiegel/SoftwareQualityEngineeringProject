@@ -16,7 +16,7 @@ answers it.
 | `REQ-001` | US-01 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WhenCreated_KeepsTheGivenIdentity`, `Account_WhenCreated_IsActive`, `Account_WhenCreated_HasNoOverdraftLimit` | TC-02 |
 | `REQ-002` | US-02 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance` | TC-02 |
 | `REQ-003` | US-04 | TC-20 | | | |
-| `REQ-004` | US-05 | TC-08, TC-22 | | | |
+| `REQ-004` | US-05 | TC-08, TC-22 | `Account.Close`, `AccountStatus` | `Close_AtZeroBalance_MarksTheAccountClosed`, `Close_AtZeroBalanceWithOverdraftLimit_MarksTheAccountClosed` | TC-08 |
 | `REQ-005` | US-07 | TC-05, TC-22 | `Account.Withdraw` | `Withdraw_WithinAvailableFunds_DecreasesBalance`, `Withdraw_AtExactlyAvailableFunds_Succeeds` | TC-05 |
 | `REQ-006` | US-06 | TC-04 | `Account.Deposit` | `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance` | TC-04 |
 | `REQ-007` | US-08 | TC-07, TC-22 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet` | TC-07 |

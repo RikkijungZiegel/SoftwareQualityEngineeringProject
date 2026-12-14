@@ -378,6 +378,28 @@ public sealed class DomainTests
     }
 
     [Fact]
+    [Trait("TC", "TC-08")]
+    public void Close_AtZeroBalance_MarksTheAccountClosed()
+    {
+        var account = CreateAccount();
+
+        account.Close();
+
+        Assert.Equal(AccountStatus.CLOSED, account.Status);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-08")]
+    public void Close_AtZeroBalanceWithOverdraftLimit_MarksTheAccountClosed()
+    {
+        var account = CreateAccountWithLimit(0, 50_000);
+
+        account.Close();
+
+        Assert.Equal(AccountStatus.CLOSED, account.Status);
+    }
+
+    [Fact]
     public void Close_SucceedsAtZeroAndClosedAccountRejectsAllMutations()
     {
         var account = CreateAccount();
