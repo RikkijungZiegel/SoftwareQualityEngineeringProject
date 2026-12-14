@@ -257,21 +257,26 @@ public sealed class DomainTests
     }
 
     [Fact]
-    public void Withdraw_AllowsExactBalanceAndRejectsOneCentBeyond()
+    [Trait("TC", "TC-06")]
+    public void Withdraw_OfZero_IsRejectedAndBalanceUnchanged()
     {
         var account = CreateAccount(10_000);
 
-        account.Withdraw(10_000);
+        Assert.Throws<InvalidAmountException>(() => account.Withdraw(0));
+        Assert.Equal(10_000, account.BalanceInCents);
+    }
 
-        Assert.Equal(0, account.BalanceInCents);
+    [Theory]
+    [Trait("TC", "TC-06")]
+    [InlineData(-1)]
+    [InlineData(-200)]
+    [InlineData(long.MinValue)]
+    public void Withdraw_OfNegativeAmount_IsRejectedAndBalanceUnchanged(long amount)
+    {
+        var account = CreateAccount(10_000);
 
-        var freshAccount = CreateAccount(10_000);
-        Assert.Throws<InsufficientFundsException>(() => freshAccount.Withdraw(10_001));
-        Assert.Equal(10_000, freshAccount.BalanceInCents);
-        Assert.Throws<InvalidAmountException>(() => freshAccount.Withdraw(0));
-        Assert.Equal(10_000, freshAccount.BalanceInCents);
-        Assert.Throws<InvalidAmountException>(() => freshAccount.Withdraw(-200));
-        Assert.Equal(10_000, freshAccount.BalanceInCents);
+        Assert.Throws<InvalidAmountException>(() => account.Withdraw(amount));
+        Assert.Equal(10_000, account.BalanceInCents);
     }
 
     [Fact]

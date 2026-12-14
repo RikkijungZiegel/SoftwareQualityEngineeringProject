@@ -26,7 +26,7 @@ answers it.
 | `REQ-011` | - | TC-18 | | | |
 | `REQ-012` | US-11 | TC-25 – TC-30 | | | |
 | `REQ-013` | US-01, US-02 | TC-03 | `Account` constructor | `Account_WithNonEmptyCustomerName_KeepsTheNameTrimmed`, `Account_WithCustomerNameEmptyAfterTrimming_IsRejected`, `Account_WithEmptyNameAndNegativeBalance_IsRejectedForTheName` | TC-03 |
-| `REQ-014` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit` | `Deposit_OfZero_IsRejectedAndBalanceUnchanged` | TC-04 |
+| `REQ-014` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfZero_IsRejectedAndBalanceUnchanged`, `Withdraw_OfZero_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 |
 | `REQ-015` | US-04 | TC-20 | | | |
 | `REQ-016` | US-08 | TC-07, TC-22 | | | |
 | `REQ-017` | US-07 | TC-05 | `Account.Withdraw` | `Withdraw_BeyondAvailableFunds_IsRejectedAndBalanceUnchanged` | TC-05 |
@@ -34,7 +34,7 @@ answers it.
 | `REQ-019` | US-08 | TC-07 | | | |
 | `REQ-020` | US-05, US-12 | TC-10, TC-22 | | | |
 | `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | |
-| `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04 |
+| `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged`, `Withdraw_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 |
 | `REQ-023` | - | TC-19 | | | |
 | `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach` | TC-03 |
 | `REQ-025` | - | review only | | | |
