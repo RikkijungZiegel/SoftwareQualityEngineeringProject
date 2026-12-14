@@ -1,0 +1,40 @@
+using System.Globalization;
+
+namespace BankingSystem.Cli;
+
+/// <summary>Converts between amounts as a clerk types and reads them, and cents.</summary>
+/// <remarks>Implements REQ-033, REQ-034, REQ-035. Integer arithmetic only.</remarks>
+public static class MoneyFormat
+{
+    private const int DecimalDigits = 2;
+
+    /// <summary>
+    /// Reads euros and cents with exactly two decimals, separated by <c>,</c> or <c>.</c>. A leading
+    /// <c>-</c> is accepted, so that the domain rejects a negative amount with the exception for it.
+    /// </summary>
+    public static bool TryParseCents(string input, out long cents)
+    {
+        cents = 0;
+
+        var text = input.Trim();
+        var isNegative = text.StartsWith('-');
+        var unsigned = isNegative ? text[1..] : text;
+        var separator = unsigned.Length - DecimalDigits - 1;
+        if (separator < 1 || unsigned[separator] is not (',' or '.'))
+        {
+            return false;
+        }
+
+        var euroDigits = unsigned[..separator];
+        var centDigits = unsigned[(separator + 1)..];
+        if (!euroDigits.All(char.IsAsciiDigit) || !centDigits.All(char.IsAsciiDigit))
+        {
+            return false;
+        }
+
+        var euros = long.Parse(euroDigits, CultureInfo.InvariantCulture);
+        var fraction = long.Parse(centDigits, CultureInfo.InvariantCulture);
+        cents = isNegative ? -euros * 100 - fraction : euros * 100 + fraction;
+        return true;
+    }
+}

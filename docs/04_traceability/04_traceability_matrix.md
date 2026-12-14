@@ -45,9 +45,9 @@ answers it.
 | `REQ-030` | US-09, US-10 | TC-11, TC-23, TC-24 | `BalanceSummary.Of` | `Of_AccountsInAnyOrder_ListsThemByAscendingIdentity`, `Of_OneOrMoreAccounts_TotalsTheirBalances` | TC-11 | |
 | `REQ-031` | US-13 | TC-12, TC-31 | `BalanceSummary.Of`, `ReportService.GenerateCustomerReport` | `Of_NoAccounts_ListsNone`, `Of_NoAccounts_TotalsZero`, `GenerateCustomerReport_ForANameWithNoAccounts_IsEmptyWithATotalOfZero` | TC-12, TC-31 | ✓ |
 | `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor, `Account.Deposit`, `Account.SetOverdraftLimit` | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected`, `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance`, `Deposit_BeyondMaximumBalance_IsRejectedAndBalanceUnchanged`, `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet`, `SetOverdraftLimit_AboveMaximum_IsRejectedAndLimitUnchanged` | TC-02, TC-04, TC-07 | ✓ |
-| `REQ-033` | US-15 | TC-13, TC-14, TC-15 | | | | |
+| `REQ-033` | US-15 | TC-13, TC-14, TC-15 | `MoneyFormat.TryParseCents` | `TryParseCents_WithEitherSeparator_YieldsTheCents`, `TryParseCents_OfANegativeAmount_YieldsNegativeCents` | TC-13 | |
 | `REQ-034` | US-15 | review only | | | | |
-| `REQ-035` | US-15 | TC-13 | | | | |
+| `REQ-035` | US-15 | TC-13 | `MoneyFormat.TryParseCents` | `TryParseCents_WithEitherSeparator_YieldsTheCents` | TC-13 | ✓ |
 | `REQ-037` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_OnAnyActiveAccount_IsGranted` | TC-07 | ✓ |
 | `REQ-038` | US-03 | TC-16 | `SequentialAccountIdGenerator` | `Next_OnANewGenerator_IssuesIdentitiesFromOne`, `Next_CalledRepeatedly_IssuesStrictlyIncreasingIdentities`, `Next_PrimedWithAnIdentity_IssuesItAndThenItsSuccessor` | TC-16 | ✓ |
 | `REQ-039` | US-16 | TC-17 | `SequentialAccountIdGenerator`, `AccountIdSpaceExhaustedException` | `Next_PrimedAtTheLastIdentity_IssuesIt`, `Next_AfterTheLastIdentity_IsRejected`, `Next_OnceExhausted_KeepsRejecting` | TC-17 | ✓ |
