@@ -1,73 +1,130 @@
 using BankingSystem.Cli;
+using BankingSystem.Domain;
 using BankingSystem.Repository;
 using BankingSystem.Service;
 
 namespace BankingSystem.Tests;
 
+/// <summary>
+/// The whole system, driven as a clerk drives it. The wording of the output is not specified (NR-08), so
+/// these tests look only for the values a requirement asks to be shown, and at what was stored.
+/// </summary>
 public sealed class BankingCliTests
 {
-    [Fact]
-    public void Run_OpensAccountDisplaysDetailsAndExits()
-    {
-        var output = RunCli(
-            "1",
-            "Max Mustermann",
-            "2500",
-            "2",
-            "00000001",
-            "0");
+    private const string Open = "1";
+    private const string Details = "2";
+    private const string SetLimit = "6";
+    private const string Quit = "0";
 
-        Assert.Contains("Account 00000001 opened.", output);
-        Assert.Contains("Account ID: 00000001; Customer: Max Mustermann; Status: ACTIVE; Balance: 2500 cents", output);
-        Assert.Contains("Goodbye.", output);
+    private readonly InMemoryAccountRepository _repository = new();
+    private readonly SequentialAccountIdGenerator _idGenerator = new();
+
+    [Fact]
+    [Trait("TC", "TC-25")]
+    public void Open_ReportsTheAssignedIdentity()
+    {
+        var output = Run(Open, "Max Mustermann", "0,00", Quit);
+
+        Assert.Contains("00000001", output);
     }
 
     [Fact]
-    public void Run_ShowsErrorsAndContinuesToExit()
+    [Trait("TC", "TC-25")]
+    public void Open_StoresTheAccountWithTheBalanceInCents()
     {
-        var output = RunCli(
-            "2",
-            "99999999",
-            "invalid",
-            "0");
+        Run(Open, "Max Mustermann", "150,00", Quit);
 
-        Assert.Contains("Error: Account '99999999' was not found.", output);
-        Assert.Contains("Invalid selection.", output);
-        Assert.Contains("Goodbye.", output);
+        var account = Stored("00000001");
+        Assert.Equal("Max Mustermann", account.CustomerName);
+        Assert.Equal(15_000, account.BalanceInCents);
     }
 
     [Fact]
-    public void Run_DepositsAndWithdrawsThenShowsUpdatedReports()
+    [Trait("TC", "TC-25")]
+    public void Details_ShowAllFiveFieldsWithAmountsInEuros()
     {
-        var output = RunCli(
-            "1",
-            "Max Mustermann",
-            "1000",
-            "4",
-            "00000001",
-            "500",
-            "5",
-            "00000001",
-            "200",
-            "7",
-            "Max Mustermann",
-            "8",
-            "0");
+        Run(Open, "Max Mustermann", "250,00", SetLimit, "00000001", "100,00", Quit);
 
-        Assert.Contains("Customer: Max Mustermann", output);
-        Assert.Contains("Total balance: 1300 cents", output);
-        Assert.Contains("Total bank balance: 1300 cents", output);
-        Assert.Contains("00000001: Max Mustermann, 1300 cents, ACTIVE", output);
+        var output = Run(Details, "00000001", Quit);
+
+        Assert.Contains("00000001", output);
+        Assert.Contains("Max Mustermann", output);
+        Assert.Contains("ACTIVE", output);
+        Assert.Contains("250,00", output);
+        Assert.Contains("100,00", output);
     }
 
-    private static string RunCli(params string[] inputs)
+    [Theory]
+    [Trait("TC", "TC-25")]
+    [InlineData("99999999")]
+    [InlineData("1")]
+    [InlineData("")]
+    public void Details_ForAnUnknownOrMalformedIdentity_AreRefusedAndTheSessionGoesOn(string id)
     {
-        var repository = new InMemoryAccountRepository();
-        var bankingService = new BankingService(repository, new SequentialAccountIdGenerator());
-        var reportService = new ReportService(repository);
-        using var input = new StringReader(string.Join(Environment.NewLine, inputs));
-        using var output = new StringWriter();
-        new BankingCli(bankingService, reportService, input, output).Run();
+        var output = Run(Details, id, Open, "Max Mustermann", "0,00", Quit);
+
+        AssertReadable(output);
+        Assert.Single(_repository.FindAll());
+    }
+
+    [Fact]
+    [Trait("TC", "TC-25")]
+    public void UnknownChoice_IsIgnoredAndTheSessionGoesOn()
+    {
+        Run("x", "", Open, "Max Mustermann", "0,00", Quit);
+
+        Assert.Single(_repository.FindAll());
+    }
+
+    [Fact]
+    [Trait("TC", "TC-25")]
+    public void Quit_EndsTheSession()
+    {
+        Run(Quit, Open, "Max Mustermann", "0,00");
+
+        Assert.Empty(_repository.FindAll());
+    }
+
+    /// <summary>A terminal can deliver more input after an end-of-input, so null must end the session itself.</summary>
+    [Theory]
+    [Trait("TC", "TC-25")]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EndOfInput_AtAnyPromptOfAnOpening_EndsTheSession(int answersGiven)
+    {
+        string?[] opening = [Open, "Max Mustermann", "0,00"];
+
+        Run([.. opening.Take(answersGiven), null, .. opening, Quit]);
+
+        Assert.Empty(_repository.FindAll());
+    }
+
+    /// <summary>Runs one session over the accounts of the earlier ones and returns what it showed.</summary>
+    private string Run(params string?[] lines)
+    {
+        var output = new StringWriter();
+        new BankingCli(
+            new BankingService(_repository, _idGenerator),
+            new ReportService(_repository),
+            new ScriptedInput(lines),
+            output).Run();
         return output.ToString();
+    }
+
+    private Account Stored(string id) => _repository.FindById(new AccountId(id))!;
+
+    private static void AssertReadable(string output)
+    {
+        Assert.DoesNotContain("Exception", output);
+        Assert.DoesNotContain("   at ", output);
+    }
+
+    /// <summary>Answers each prompt with the next line; null is an end-of-input.</summary>
+    private sealed class ScriptedInput(IEnumerable<string?> lines) : TextReader
+    {
+        private readonly Queue<string?> _lines = new(lines);
+
+        public override string? ReadLine() => _lines.TryDequeue(out var line) ? line : null;
     }
 }

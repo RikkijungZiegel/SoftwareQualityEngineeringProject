@@ -1,9 +1,10 @@
-using System.Globalization;
 using BankingSystem.Domain;
 using BankingSystem.Service;
 
 namespace BankingSystem.Cli;
 
+/// <summary>Interactive console menu over the two services. Converts amounts, but holds no business rule.</summary>
+/// <remarks>Implements REQ-012, REQ-033, REQ-035.</remarks>
 public sealed class BankingCli
 {
     private readonly BankingService _bankingService;
@@ -15,10 +16,6 @@ public sealed class BankingCli
     public BankingCli(
         BankingService bankingService, ReportService reportService, TextReader input, TextWriter output)
     {
-        ArgumentNullException.ThrowIfNull(bankingService);
-        ArgumentNullException.ThrowIfNull(input);
-        ArgumentNullException.ThrowIfNull(output);
-
         _bankingService = bankingService;
         _reportService = reportService;
         _input = input;
@@ -92,7 +89,7 @@ public sealed class BankingCli
     {
         _output.Write("Customer name: ");
         var customerName = ReadLine();
-        _output.Write("Initial balance in cents: ");
+        _output.Write("Initial balance (for example 25,00): ");
         if (customerName is null || !TryReadAmount(out var balance))
         {
             return;
@@ -114,8 +111,8 @@ public sealed class BankingCli
         var account = _bankingService.GetAccountDetails(new AccountId(accountId));
         _output.WriteLine(
             $"Account ID: {account.Id}; Customer: {account.CustomerName}; " +
-            $"Status: {account.Status}; Balance: {account.BalanceInCents} cents; " +
-            $"Overdraft limit: {account.OverdraftLimitInCents} cents");
+            $"Status: {account.Status}; Balance: {MoneyFormat.Format(account.BalanceInCents)}; " +
+            $"Overdraft limit: {MoneyFormat.Format(account.OverdraftLimitInCents)}");
     }
 
     private void CloseAccount()
@@ -131,12 +128,12 @@ public sealed class BankingCli
         _output.WriteLine($"Account {accountId} closed.");
     }
 
-    private void Deposit() => RunTransaction("Deposit amount in cents: ", _bankingService.Deposit);
+    private void Deposit() => RunTransaction("Deposit amount (for example 25,00): ", _bankingService.Deposit);
 
-    private void Withdraw() => RunTransaction("Withdrawal amount in cents: ", _bankingService.Withdraw);
+    private void Withdraw() => RunTransaction("Withdrawal amount (for example 25,00): ", _bankingService.Withdraw);
 
     private void SetOverdraftLimit() =>
-        RunTransaction("New overdraft limit in cents: ", _bankingService.SetOverdraftLimit);
+        RunTransaction("New overdraft limit (for example 25,00): ", _bankingService.SetOverdraftLimit);
 
     private void RunTransaction(string amountPrompt, Action<AccountId, long> operation)
     {
@@ -164,14 +161,14 @@ public sealed class BankingCli
         var report = _reportService.GenerateCustomerReport(customerName);
         _output.WriteLine($"Customer: {report.CustomerName}");
         WriteAccounts(report.Summary.Accounts);
-        _output.WriteLine($"Total balance: {report.Summary.TotalInCents} cents");
+        _output.WriteLine($"Total balance: {MoneyFormat.Format(report.Summary.TotalInCents)}");
     }
 
     private void ShowBankReport()
     {
         var report = _reportService.GenerateBankReport();
         WriteAccounts(report.Summary.Accounts);
-        _output.WriteLine($"Total bank balance: {report.Summary.TotalInCents} cents");
+        _output.WriteLine($"Total bank balance: {MoneyFormat.Format(report.Summary.TotalInCents)}");
     }
 
     private void WriteAccounts(IReadOnlyList<Account> accounts)
@@ -180,7 +177,7 @@ public sealed class BankingCli
         {
             _output.WriteLine(
                 $"{account.Id}: {account.CustomerName}, " +
-                $"{account.BalanceInCents} cents, {account.Status}");
+                $"{MoneyFormat.Format(account.BalanceInCents)}, {account.Status}");
         }
     }
 
@@ -190,11 +187,7 @@ public sealed class BankingCli
         {
             action();
         }
-        catch (Exception exception) when (
-            exception is DomainException
-                or ArgumentException
-                or InvalidOperationException
-                or OverflowException)
+        catch (DomainException exception)
         {
             _output.WriteLine($"Error: {exception.Message}");
         }
@@ -203,7 +196,7 @@ public sealed class BankingCli
     private bool TryReadAmount(out long amount)
     {
         var input = ReadLine();
-        if (input is not null && long.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out amount))
+        if (input is not null && MoneyFormat.TryParseCents(input, out amount))
         {
             return true;
         }
@@ -211,7 +204,7 @@ public sealed class BankingCli
         amount = 0;
         if (!_inputEnded)
         {
-            _output.WriteLine("Invalid amount. Enter a whole number of cents.");
+            _output.WriteLine("Invalid amount. Enter euros and cents, for example 25,00.");
         }
 
         return false;
