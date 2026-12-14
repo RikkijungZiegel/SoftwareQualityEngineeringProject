@@ -1,0 +1,71 @@
+# Traceability Matrix
+
+Living document. Each commit fills the type, test method and commit cells for the requirements it
+covers, in the same commit as the code - never as a catch-up pass. A requirement is complete when no
+cell in its row is empty.
+
+The commit column holds the test case id from the commit subject, not a hash: a commit cannot contain
+its own hash. Resolve a row to its commit with `git log --grep "TC-05"`.
+
+The reverse direction - every piece of code linked to at least one requirement - lives in the code:
+each public type names its requirements in an XML doc `<remarks>` tag, so `grep -r "REQ-005" src/`
+answers it.
+
+| Requirement | User story | Test case | Type | Test method | Commit |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `REQ-001` | US-01 | TC-02 | | | |
+| `REQ-002` | US-02 | TC-02 | | | |
+| `REQ-003` | US-04 | TC-20 | | | |
+| `REQ-004` | US-05 | TC-08, TC-22 | | | |
+| `REQ-005` | US-07 | TC-05, TC-22 | | | |
+| `REQ-006` | US-06 | TC-04 | | | |
+| `REQ-007` | US-08 | TC-07, TC-22 | | | |
+| `REQ-008` | US-09, US-13 | TC-23 | | | |
+| `REQ-009` | US-10 | TC-24 | | | |
+| `REQ-010` | US-03 | TC-01 | | | |
+| `REQ-011` | - | TC-18 | | | |
+| `REQ-012` | US-11 | TC-25 – TC-30 | | | |
+| `REQ-013` | US-01, US-02 | TC-03 | | | |
+| `REQ-014` | US-06, US-07 | TC-04, TC-06 | | | |
+| `REQ-015` | US-04 | TC-20 | | | |
+| `REQ-016` | US-08 | TC-07, TC-22 | | | |
+| `REQ-017` | US-07 | TC-05 | | | |
+| `REQ-018` | US-02 | TC-02 | | | |
+| `REQ-019` | US-08 | TC-07 | | | |
+| `REQ-020` | US-05, US-12 | TC-10, TC-22 | | | |
+| `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | |
+| `REQ-022` | US-06, US-07 | TC-04, TC-06 | | | |
+| `REQ-023` | - | TC-19 | | | |
+| `REQ-024` | US-09 | TC-03, TC-23 | | | |
+| `REQ-025` | - | review only | | | |
+| `REQ-026` | US-09 | TC-03 | | | |
+| `REQ-027` | US-05 | TC-09, TC-22 | | | |
+| `REQ-028` | US-12 | TC-10 | | | |
+| `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | | | |
+| `REQ-030` | US-09, US-10 | TC-11, TC-23 | | | |
+| `REQ-031` | US-13 | TC-12 | | | |
+| `REQ-032` | US-14 | TC-02, TC-04, TC-07 | | | |
+| `REQ-033` | US-15 | TC-13, TC-14, TC-15 | | | |
+| `REQ-034` | US-15 | review only | | | |
+| `REQ-035` | US-15 | TC-13 | | | |
+| `REQ-037` | US-08 | TC-07 | | | |
+| `REQ-038` | US-03 | TC-16 | | | |
+| `REQ-039` | US-16 | TC-17 | | | |
+
+## Not verified by test
+
+`REQ-025` and `REQ-034` have no test by design - the absence of a type cannot be asserted at runtime.
+Both are verified by review, per `docs/03_design/03_design.md` §3.3.3. No test should be written for
+them.
+
+## Phase KPIs
+
+The brief counts test *methods*, not parameterised cases.
+
+| KPI | Value |
+| :--- | :--- |
+| Final requirements | 38 |
+| User stories | 16 |
+| Unit tests (test methods) | |
+| End-to-end tests | |
+| Code coverage, all tests | |
