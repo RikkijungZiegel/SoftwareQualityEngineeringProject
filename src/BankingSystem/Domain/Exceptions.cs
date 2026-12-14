@@ -1,6 +1,21 @@
 namespace BankingSystem.Domain;
 
-public class AccountNotFoundException : Exception
+/// <summary>Base of every rejection raised by a business rule, one subtype per rule.</summary>
+/// <remarks>
+/// Implements REQ-010, REQ-014, REQ-015, REQ-017, REQ-018, REQ-019, REQ-020, REQ-022, REQ-028, REQ-032
+/// through its subtypes.
+/// </remarks>
+public abstract class DomainException : Exception
+{
+    protected DomainException(string message)
+        : base(message)
+    {
+    }
+}
+
+/// <summary>No account exists with the requested identity.</summary>
+/// <remarks>Implements REQ-015.</remarks>
+public class AccountNotFoundException : DomainException
 {
     public AccountNotFoundException(AccountId accountId)
         : base($"Account '{accountId}' was not found.")
@@ -8,7 +23,9 @@ public class AccountNotFoundException : Exception
     }
 }
 
-public class AccountClosedException : Exception
+/// <summary>The operation was addressed to a closed account.</summary>
+/// <remarks>Implements REQ-020, REQ-028.</remarks>
+public class AccountClosedException : DomainException
 {
     public AccountClosedException(AccountId accountId)
         : base($"Account '{accountId}' is closed.")
@@ -16,7 +33,9 @@ public class AccountClosedException : Exception
     }
 }
 
-public class InsufficientFundsException : Exception
+/// <summary>A withdrawal exceeds the balance plus the overdraft limit.</summary>
+/// <remarks>Implements REQ-017.</remarks>
+public class InsufficientFundsException : DomainException
 {
     public InsufficientFundsException(AccountId accountId)
         : base($"Account '{accountId}' has insufficient funds for this operation.")
@@ -24,7 +43,9 @@ public class InsufficientFundsException : Exception
     }
 }
 
-public class InvalidAmountException : Exception
+/// <summary>An amount is zero, negative or beyond the maximum where that is not allowed.</summary>
+/// <remarks>Implements REQ-014, REQ-018, REQ-019, REQ-022, REQ-032.</remarks>
+public class InvalidAmountException : DomainException
 {
     public InvalidAmountException(string message)
         : base(message)
@@ -32,7 +53,9 @@ public class InvalidAmountException : Exception
     }
 }
 
-public class InvalidAccountIdException : Exception
+/// <summary>An account identity is malformed.</summary>
+/// <remarks>Implements REQ-010.</remarks>
+public class InvalidAccountIdException : DomainException
 {
     public InvalidAccountIdException(string? value)
         : base($"Account ID '{value}' must contain exactly 8 digits and cannot be '00000000'.")
@@ -40,7 +63,7 @@ public class InvalidAccountIdException : Exception
     }
 }
 
-public class DuplicateAccountIdException : Exception
+public class DuplicateAccountIdException : DomainException
 {
     public DuplicateAccountIdException(AccountId accountId)
         : base($"Account ID '{accountId}' is already in use.")

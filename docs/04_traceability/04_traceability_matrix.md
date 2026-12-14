@@ -22,7 +22,7 @@ answers it.
 | `REQ-007` | US-08 | TC-07, TC-22 | | | |
 | `REQ-008` | US-09, US-13 | TC-23 | | | |
 | `REQ-009` | US-10 | TC-24 | | | |
-| `REQ-010` | US-03 | TC-01 | | | |
+| `REQ-010` | US-03 | TC-01 | `AccountId` | `AccountId_WithEightDigitsNotAllZero_IsAccepted`, `AccountId_WithInvalidFormat_IsRejected`, `Account_WithUninitialisedAccountId_IsRejected` | TC-01 |
 | `REQ-011` | - | TC-18 | | | |
 | `REQ-012` | US-11 | TC-25 – TC-30 | | | |
 | `REQ-013` | US-01, US-02 | TC-03 | | | |

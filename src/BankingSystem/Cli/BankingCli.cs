@@ -190,12 +190,7 @@ public sealed class BankingCli
             action();
         }
         catch (Exception exception) when (
-            exception is AccountNotFoundException
-                or AccountClosedException
-                or InsufficientFundsException
-                or InvalidAmountException
-                or InvalidAccountIdException
-                or DuplicateAccountIdException
+            exception is DomainException
                 or ArgumentException
                 or InvalidOperationException
                 or OverflowException)

@@ -5,27 +5,37 @@ namespace BankingSystem.Tests;
 public sealed class DomainTests
 {
     [Theory]
-    [InlineData("00000000")]
-    [InlineData("1234567")]
-    [InlineData("123456789")]
-    [InlineData("1234abcd")]
-    [InlineData(null)]
-    public void AccountId_RejectsInvalidValues(string? value)
-    {
-        Assert.Throws<InvalidAccountIdException>(() => new AccountId(value));
-    }
-
-    [Theory]
+    [Trait("TC", "TC-01")]
     [InlineData("00000001")]
     [InlineData("01234567")]
     [InlineData("99999999")]
-    public void AccountId_AcceptsEightDigitNonzeroValues(string value)
+    public void AccountId_WithEightDigitsNotAllZero_IsAccepted(string value)
     {
         Assert.Equal(value, new AccountId(value).Value);
     }
 
+    [Theory]
+    [Trait("TC", "TC-01")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("0000000")]
+    [InlineData("1234567")]
+    [InlineData("00000000")]
+    [InlineData("000000000")]
+    [InlineData("123456789")]
+    [InlineData("1234abcd")]
+    [InlineData("-1234567")]
+    [InlineData(" 1234567")]
+    [InlineData(" 12345678 ")]
+    [InlineData("\uFF11\uFF12\uFF13\uFF14\uFF15\uFF16\uFF17\uFF18")]
+    public void AccountId_WithInvalidFormat_IsRejected(string? value)
+    {
+        Assert.Throws<InvalidAccountIdException>(() => new AccountId(value));
+    }
+
     [Fact]
-    public void DefaultAccountIdCannotBeUsedToCreateAnAccount()
+    [Trait("TC", "TC-01")]
+    public void Account_WithUninitialisedAccountId_IsRejected()
     {
         Assert.Throws<InvalidAccountIdException>(() =>
             new Account(default, "Max Mustermann", 0));

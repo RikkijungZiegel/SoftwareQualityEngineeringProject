@@ -1,5 +1,7 @@
 namespace BankingSystem.Domain;
 
+/// <summary>Identity of an account: exactly 8 decimal digits, never <c>00000000</c>.</summary>
+/// <remarks>Implements REQ-010.</remarks>
 public readonly record struct AccountId
 {
     private readonly string? _value;
