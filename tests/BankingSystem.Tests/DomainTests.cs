@@ -279,29 +279,86 @@ public sealed class DomainTests
         Assert.Equal(10_000, account.BalanceInCents);
     }
 
-    [Fact]
-    public void SetOverdraftLimit_AllowsWithdrawalUpToLimitAndRejectsInsufficientReduction()
+    [Theory]
+    [Trait("TC", "TC-07")]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(50_000)]
+    [InlineData(MaximumInCents)]
+    public void SetOverdraftLimit_BetweenZeroAndMaximum_IsSet(long limit)
     {
         var account = CreateAccount();
-        account.SetOverdraftLimit(50_000);
-        account.Withdraw(30_000);
 
-        Assert.Equal(-30_000, account.BalanceInCents);
-        Assert.Throws<InsufficientFundsException>(() => account.SetOverdraftLimit(20_000));
-        Assert.Throws<InvalidAmountException>(() => account.SetOverdraftLimit(-100));
+        account.SetOverdraftLimit(limit);
+
+        Assert.Equal(limit, account.OverdraftLimitInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-07")]
+    [InlineData(0, "Max Mustermann")]
+    [InlineData(1, "a")]
+    [InlineData(MaximumInCents, "Erika Musterfrau")]
+    public void SetOverdraftLimit_OnAnyActiveAccount_IsGranted(long balance, string customerName)
+    {
+        var account = CreateAccount(balance, customerName);
+
+        account.SetOverdraftLimit(50_000);
+
         Assert.Equal(50_000, account.OverdraftLimitInCents);
     }
 
-    [Fact]
-    public void SetOverdraftLimit_AllowsLimitEqualToCurrentOverdraft()
+    [Theory]
+    [Trait("TC", "TC-07")]
+    [InlineData(60_000)]
+    [InlineData(40_000)]
+    [InlineData(30_000)]
+    public void SetOverdraftLimit_RaisedOrLoweredToTheCurrentOverdraft_IsChanged(long newLimit)
     {
-        var account = CreateAccount();
-        account.SetOverdraftLimit(50_000);
+        var account = CreateAccountWithLimit(0, 50_000);
         account.Withdraw(30_000);
 
-        account.SetOverdraftLimit(30_000);
+        account.SetOverdraftLimit(newLimit);
 
-        Assert.Equal(30_000, account.OverdraftLimitInCents);
+        Assert.Equal(newLimit, account.OverdraftLimitInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-07")]
+    [InlineData(29_999)]
+    [InlineData(0)]
+    public void SetOverdraftLimit_BelowTheCurrentOverdraft_IsRejectedAndLimitUnchanged(long newLimit)
+    {
+        var account = CreateAccountWithLimit(0, 50_000);
+        account.Withdraw(30_000);
+
+        Assert.Throws<InvalidAmountException>(() => account.SetOverdraftLimit(newLimit));
+        Assert.Equal(50_000, account.OverdraftLimitInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-07")]
+    [InlineData(0, -1)]
+    [InlineData(10_000, -1)]
+    [InlineData(10_000, long.MinValue)]
+    public void SetOverdraftLimit_ToNegativeAmount_IsRejectedAndLimitUnchanged(long balance, long newLimit)
+    {
+        var account = CreateAccountWithLimit(balance, 50_000);
+
+        Assert.Throws<InvalidAmountException>(() => account.SetOverdraftLimit(newLimit));
+        Assert.Equal(50_000, account.OverdraftLimitInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-07")]
+    [InlineData(MaximumInCents + 1)]
+    [InlineData(long.MaxValue)]
+    public void SetOverdraftLimit_AboveMaximum_IsRejectedAndLimitUnchanged(long newLimit)
+    {
+        var account = CreateAccountWithLimit(0, 50_000);
+
+        Assert.Throws<InvalidAmountException>(() => account.SetOverdraftLimit(newLimit));
+        Assert.Equal(50_000, account.OverdraftLimitInCents);
     }
 
     [Theory]

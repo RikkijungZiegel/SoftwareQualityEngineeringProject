@@ -2,8 +2,8 @@ namespace BankingSystem.Domain;
 
 /// <summary>Base of every rejection raised by a business rule, one subtype per rule.</summary>
 /// <remarks>
-/// Implements REQ-010, REQ-013, REQ-014, REQ-015, REQ-017, REQ-018, REQ-019, REQ-020, REQ-022, REQ-028,
-/// REQ-032 through its subtypes.
+/// Implements REQ-010, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-022,
+/// REQ-028, REQ-032 through its subtypes.
 /// </remarks>
 public abstract class DomainException : Exception
 {
@@ -43,8 +43,8 @@ public class InsufficientFundsException : DomainException
     }
 }
 
-/// <summary>An amount is zero, negative or beyond the maximum where that is not allowed.</summary>
-/// <remarks>Implements REQ-014, REQ-018, REQ-019, REQ-022, REQ-032.</remarks>
+/// <summary>An amount is zero, negative, beyond the maximum, or a limit below the current overdraft.</summary>
+/// <remarks>Implements REQ-014, REQ-016, REQ-018, REQ-019, REQ-022, REQ-032.</remarks>
 public class InvalidAmountException : DomainException
 {
     public InvalidAmountException(string message)

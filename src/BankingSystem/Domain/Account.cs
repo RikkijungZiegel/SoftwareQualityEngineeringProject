@@ -2,8 +2,8 @@ namespace BankingSystem.Domain;
 
 /// <summary>An account held by one customer. Enforces every rule on its balance, limit and status.</summary>
 /// <remarks>
-/// Implements REQ-001, REQ-002, REQ-005, REQ-006, REQ-013, REQ-014, REQ-017, REQ-018, REQ-022, REQ-024,
-/// REQ-026, REQ-032.
+/// Implements REQ-001, REQ-002, REQ-005, REQ-006, REQ-007, REQ-013, REQ-014, REQ-016, REQ-017, REQ-018,
+/// REQ-019, REQ-022, REQ-024, REQ-026, REQ-032, REQ-037.
 /// </remarks>
 public sealed class Account
 {
@@ -82,9 +82,14 @@ public sealed class Account
             throw new InvalidAmountException("Overdraft limit cannot be negative.");
         }
 
+        if (newLimitInCents > MaximumInCents)
+        {
+            throw new InvalidAmountException("Overdraft limit exceeds the maximum limit.");
+        }
+
         if (BalanceInCents < -newLimitInCents)
         {
-            throw new InsufficientFundsException(Id);
+            throw new InvalidAmountException("Overdraft limit cannot be lower than the current overdraft.");
         }
 
         OverdraftLimitInCents = newLimitInCents;
