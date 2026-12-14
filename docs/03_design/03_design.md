@@ -99,7 +99,8 @@ rejected, whatever else is wrong with the request.
 reject unless the input is digits, one separator (`,` or `.`), then exactly two digits; split and parse
 each part as an integer; `cents = euros × 100 + fraction`. A leading `-` is accepted so negative amounts
 reach the domain and are rejected there with the requirement's exception, rather than being refused as
-malformed. `Format` is integer division and remainder, two decimals, `,` as separator.
+malformed. Input that matches the format but whose cents do not fit a `long` is rejected as malformed; the
+parse, the multiplication and the addition are all guarded, since any of them can overflow. `Format` is integer division and remainder, two decimals, `,` as separator.
 
 **`SequentialAccountIdGenerator.Next()`** - a counter from the value given at construction, defaulting to
 1; raises `AccountIdSpaceExhaustedException` past 99,999,999, else returns the counter at 8 digits and
@@ -154,7 +155,7 @@ services over them, one CLI over both. That is what keeps every other type testa
 | **Overdraft limit** (`REQ-007`, `REQ-016`, `REQ-019`) | ≥ 0, ≤ max, balance ≥ −limit | Negative; above max; below current negative balance | `-1` invalid; `0` at balance 0 valid; `abs(balance)` valid; `abs(balance) − 1` invalid |
 | **Closure** (`REQ-004`, `REQ-027`) | `ACTIVE`, balance = 0 | balance ≠ 0; already `CLOSED` | `-1`, `+1` invalid; `0` valid |
 | **Status** (`REQ-020`, `REQ-028`) | `ACTIVE` for every mutator | `CLOSED` for any operation | Deposit, withdraw, limit change, repeat closure all rejected |
-| **Amount entry** (`REQ-033`, `REQ-035`) | Digits, one separator, two decimals; `,` or `.` | No separator; one or three decimals; non-numeric; empty | `"25,00"`, `"25.00"`, `"0,00"` valid; `"25"`, `"25,5"`, `"25,555"`, `"abc"` invalid |
+| **Amount entry** (`REQ-033`, `REQ-035`) | Digits, one separator, two decimals; `,` or `.` | No separator; one or three decimals; non-numeric; empty; well-formed but beyond the range of a `long` | `"25,00"`, `"25.00"`, `"0,00"` valid; `"25"`, `"25,5"`, `"25,555"`, `"abc"` invalid; `"92233720368547758,07"` valid, `"92233720368547758,08"` and `"92233720368547759,00"` invalid |
 | **Report content** (`REQ-029`–`REQ-031`) | Any set of accounts | - | Zero → empty, total 0; one; several in ascending order; closed shown with status |
 | **Customer selection** (`REQ-008`, `REQ-024`) | Name held by ≥ 1 account | Name held by none | 0, 1, several accounts under one name |
 
