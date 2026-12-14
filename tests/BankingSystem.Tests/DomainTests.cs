@@ -408,17 +408,68 @@ public sealed class DomainTests
         Assert.Equal(AccountStatus.ACTIVE, account.Status);
     }
 
-    [Fact]
-    public void Close_SucceedsAtZeroAndClosedAccountRejectsAllMutations()
+    [Theory]
+    [Trait("TC", "TC-10")]
+    [InlineData(1)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(MaximumInCents + 1)]
+    public void Deposit_OnClosedAccount_IsRejectedWhateverTheAmount(long amount)
     {
-        var account = CreateAccount();
-        account.Close();
+        var account = CreateClosedAccount();
+
+        Assert.Throws<AccountClosedException>(() => account.Deposit(amount));
+        Assert.Equal(0, account.BalanceInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-10")]
+    [InlineData(1)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(50_001)]
+    public void Withdraw_OnClosedAccount_IsRejectedWhateverTheAmount(long amount)
+    {
+        var account = CreateClosedAccount();
+
+        Assert.Throws<AccountClosedException>(() => account.Withdraw(amount));
+        Assert.Equal(0, account.BalanceInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-10")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(MaximumInCents + 1)]
+    public void SetOverdraftLimit_OnClosedAccount_IsRejectedWhateverTheLimit(long newLimit)
+    {
+        var account = CreateClosedAccount();
+
+        Assert.Throws<AccountClosedException>(() => account.SetOverdraftLimit(newLimit));
+        Assert.Equal(50_000, account.OverdraftLimitInCents);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-10")]
+    public void Close_OnClosedAccount_IsRejected()
+    {
+        var account = CreateClosedAccount();
+
+        Assert.Throws<AccountClosedException>(() => account.Close());
+    }
+
+    [Fact]
+    [Trait("TC", "TC-10")]
+    public void ClosedAccount_AfterEveryOperation_RemainsClosed()
+    {
+        var account = CreateClosedAccount();
+
+        Assert.ThrowsAny<DomainException>(() => account.Deposit(1));
+        Assert.ThrowsAny<DomainException>(() => account.Withdraw(1));
+        Assert.ThrowsAny<DomainException>(() => account.SetOverdraftLimit(1));
+        Assert.ThrowsAny<DomainException>(() => account.Close());
 
         Assert.Equal(AccountStatus.CLOSED, account.Status);
-        Assert.Throws<AccountClosedException>(() => account.Deposit(1));
-        Assert.Throws<AccountClosedException>(() => account.Withdraw(1));
-        Assert.Throws<AccountClosedException>(() => account.SetOverdraftLimit(1));
-        Assert.Throws<AccountClosedException>(() => account.Close());
     }
 
     private static Account CreateAccount(long initialBalance = 0, string customerName = "Max Mustermann") =>
@@ -428,6 +479,14 @@ public sealed class DomainTests
     {
         var account = CreateAccount(initialBalance);
         account.SetOverdraftLimit(overdraftLimit);
+        return account;
+    }
+
+    /// <summary>Closed with an agreed limit of 500.00, so that a withdrawal could only fail on the status.</summary>
+    private static Account CreateClosedAccount()
+    {
+        var account = CreateAccountWithLimit(0, 50_000);
+        account.Close();
         return account;
     }
 }

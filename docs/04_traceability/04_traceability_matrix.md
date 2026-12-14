@@ -32,7 +32,7 @@ answers it.
 | `REQ-017` | US-07 | TC-05 | `Account.Withdraw` | `Withdraw_BeyondAvailableFunds_IsRejectedAndBalanceUnchanged` | TC-05 |
 | `REQ-018` | US-02 | TC-02 | `Account` constructor | `Account_WithNegativeInitialBalance_IsRejected` | TC-02 |
 | `REQ-019` | US-08 | TC-07 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_ToNegativeAmount_IsRejectedAndLimitUnchanged` | TC-07 |
-| `REQ-020` | US-05, US-12 | TC-10, TC-22 | | | |
+| `REQ-020` | US-05, US-12 | TC-10, TC-22 | `Account`, `AccountStatus` | `Deposit_OnClosedAccount_IsRejectedWhateverTheAmount`, `Withdraw_OnClosedAccount_IsRejectedWhateverTheAmount`, `SetOverdraftLimit_OnClosedAccount_IsRejectedWhateverTheLimit`, `Close_OnClosedAccount_IsRejected` | TC-10 |
 | `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | |
 | `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged`, `Withdraw_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 |
 | `REQ-023` | - | TC-19 | | | |
@@ -40,7 +40,7 @@ answers it.
 | `REQ-025` | - | review only | | | |
 | `REQ-026` | US-09 | TC-03 | `Account.IsHeldBy` | `IsHeldBy_SameNameIgnoringCaseAndSurroundingWhitespace_IsTrue`, `IsHeldBy_DifferentName_IsFalse` | TC-03 |
 | `REQ-027` | US-05 | TC-09, TC-22 | `Account.Close` | `Close_AtPositiveBalance_IsRejectedAndStatusUnchanged`, `Close_AtNegativeBalance_IsRejectedAndStatusUnchanged` | TC-09 |
-| `REQ-028` | US-12 | TC-10 | | | |
+| `REQ-028` | US-12 | TC-10 | `Account`, `AccountStatus` | `ClosedAccount_AfterEveryOperation_RemainsClosed` | TC-10 |
 | `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | | | |
 | `REQ-030` | US-09, US-10 | TC-11, TC-23 | | | |
 | `REQ-031` | US-13 | TC-12 | | | |
