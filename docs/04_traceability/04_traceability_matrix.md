@@ -35,7 +35,7 @@ answers it.
 | `REQ-020` | US-05, US-12 | TC-10, TC-22 | `Account`, `AccountStatus` | `Deposit_OnClosedAccount_IsRejectedWhateverTheAmount`, `Withdraw_OnClosedAccount_IsRejectedWhateverTheAmount`, `SetOverdraftLimit_OnClosedAccount_IsRejectedWhateverTheLimit`, `Close_OnClosedAccount_IsRejected` | TC-10 | |
 | `REQ-021` | US-01, US-03 | TC-16, TC-21 | `IAccountIdGenerator`, `SequentialAccountIdGenerator`, `BankingService.OpenAccount` | `Next_OnANewGenerator_IssuesIdentitiesFromOne`, `OpenAccount_ForOneAccount_ConsultsTheGeneratorOnce`, `OpenAccount_ForThreeAccounts_ConsultsTheGeneratorThreeTimes`, `OpenAccount_ReturnsTheGeneratedIdentity`, `OperationsOnAnOpenedAccount_DoNotConsultTheGenerator` | TC-16, TC-21 | ✓ |
 | `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit`, `Account.Withdraw` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged`, `Withdraw_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04, TC-06 | ✓ |
-| `REQ-023` | - | TC-19 | | | | |
+| `REQ-023` | - | TC-19 | `IAccountReader`, `IAccountWriter`, `BankingService` | `OpenAccount_SavesTheNewAccount`, `Deposit_SavesTheIncreasedBalance`, `Withdraw_SavesTheDecreasedBalance`, `SetOverdraftLimit_SavesTheNewLimit`, `CloseAccount_SavesTheClosedStatus`, `OpenAccount_WhenRejected_SavesNothing`, `Withdraw_WhenRejected_SavesNothing` | TC-19 | ✓ |
 | `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach` | TC-03 | |
 | `REQ-025` | - | review only | | | | |
 | `REQ-026` | US-09 | TC-03 | `Account.IsHeldBy` | `IsHeldBy_SameNameIgnoringCaseAndSurroundingWhitespace_IsTrue`, `IsHeldBy_DifferentName_IsFalse` | TC-03 | ✓ |

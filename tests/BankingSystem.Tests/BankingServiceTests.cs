@@ -48,8 +48,7 @@ public sealed class BankingServiceTests
     [Trait("TC", "TC-21")]
     public void OperationsOnAnOpenedAccount_DoNotConsultTheGenerator()
     {
-        var account = new Account(new AccountId("00000001"), "Max Mustermann", 100);
-        _repository.Setup(repository => repository.FindById(account.Id)).Returns(account);
+        var account = StoreAccount(100);
 
         _service.GetAccountDetails(account.Id);
         _service.Deposit(account.Id, 1);
@@ -58,6 +57,88 @@ public sealed class BankingServiceTests
         _service.CloseAccount(account.Id);
 
         _generator.Verify(generator => generator.Next(), Times.Never);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-19")]
+    public void OpenAccount_SavesTheNewAccount()
+    {
+        var saved = RecordSaves();
+
+        _service.OpenAccount("Max Mustermann", 15_000);
+
+        Assert.Equal(
+            [new SavedState("00000042", "Max Mustermann", AccountStatus.ACTIVE, 15_000, 0)],
+            saved);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-19")]
+    public void Deposit_SavesTheIncreasedBalance()
+    {
+        var account = StoreAccount(10_000);
+        var saved = RecordSaves();
+
+        _service.Deposit(account.Id, 5_025);
+
+        Assert.Equal(15_025, Assert.Single(saved).Balance);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-19")]
+    public void Withdraw_SavesTheDecreasedBalance()
+    {
+        var account = StoreAccount(10_000);
+        var saved = RecordSaves();
+
+        _service.Withdraw(account.Id, 4_000);
+
+        Assert.Equal(6_000, Assert.Single(saved).Balance);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-19")]
+    public void SetOverdraftLimit_SavesTheNewLimit()
+    {
+        var account = StoreAccount(0);
+        var saved = RecordSaves();
+
+        _service.SetOverdraftLimit(account.Id, 50_000);
+
+        Assert.Equal(50_000, Assert.Single(saved).OverdraftLimit);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-19")]
+    public void CloseAccount_SavesTheClosedStatus()
+    {
+        var account = StoreAccount(0);
+        var saved = RecordSaves();
+
+        _service.CloseAccount(account.Id);
+
+        Assert.Equal(AccountStatus.CLOSED, Assert.Single(saved).Status);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-19")]
+    public void OpenAccount_WhenRejected_SavesNothing()
+    {
+        var saved = RecordSaves();
+
+        Assert.Throws<InvalidAmountException>(() => _service.OpenAccount("Max Mustermann", -1));
+        Assert.Empty(saved);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-19")]
+    public void Withdraw_WhenRejected_SavesNothing()
+    {
+        var account = StoreAccount(10_000);
+        var saved = RecordSaves();
+
+        Assert.Throws<InsufficientFundsException>(() => _service.Withdraw(account.Id, 10_001));
+        Assert.Empty(saved);
     }
 
     [Fact]
@@ -91,4 +172,32 @@ public sealed class BankingServiceTests
         Assert.Equal(3, report.Summary.Accounts.Count);
         Assert.Equal(25_000, report.Summary.TotalInCents);
     }
+
+    private Account StoreAccount(long balance)
+    {
+        var account = new Account(new AccountId("00000001"), "Max Mustermann", balance);
+        _repository.Setup(repository => repository.FindById(account.Id)).Returns(account);
+        return account;
+    }
+
+    /// <summary>
+    /// Copies the account at each call to Save. A reference would show later changes too, and so hide a
+    /// Save made before the change.
+    /// </summary>
+    private List<SavedState> RecordSaves()
+    {
+        var saved = new List<SavedState>();
+        _repository
+            .Setup(repository => repository.Save(It.IsAny<Account>()))
+            .Callback<Account>(account => saved.Add(new SavedState(
+                account.Id.Value,
+                account.CustomerName,
+                account.Status,
+                account.BalanceInCents,
+                account.OverdraftLimitInCents)));
+        return saved;
+    }
+
+    private sealed record SavedState(
+        string Id, string CustomerName, AccountStatus Status, long Balance, long OverdraftLimit);
 }

@@ -5,8 +5,8 @@ namespace BankingSystem.Service;
 
 /// <summary>Opens, closes and books on accounts, and looks one up.</summary>
 /// <remarks>
-/// Implements REQ-001, REQ-002, REQ-003, REQ-015, REQ-021, REQ-037, and REQ-008, REQ-009 until reporting
-/// moves to its own service.
+/// Implements REQ-001, REQ-002, REQ-003, REQ-015, REQ-021, REQ-023, REQ-037, and REQ-008, REQ-009 until
+/// reporting moves to its own service.
 /// </remarks>
 public sealed class BankingService
 {
@@ -28,14 +28,14 @@ public sealed class BankingService
 
     public Account GetAccountDetails(AccountId id) => GetAccount(id);
 
-    public void CloseAccount(AccountId id) => GetAccount(id).Close();
+    public void CloseAccount(AccountId id) => Change(id, account => account.Close());
 
-    public void Deposit(AccountId id, long amountInCents) => GetAccount(id).Deposit(amountInCents);
+    public void Deposit(AccountId id, long amountInCents) => Change(id, account => account.Deposit(amountInCents));
 
-    public void Withdraw(AccountId id, long amountInCents) => GetAccount(id).Withdraw(amountInCents);
+    public void Withdraw(AccountId id, long amountInCents) => Change(id, account => account.Withdraw(amountInCents));
 
     public void SetOverdraftLimit(AccountId id, long newLimitInCents) =>
-        GetAccount(id).SetOverdraftLimit(newLimitInCents);
+        Change(id, account => account.SetOverdraftLimit(newLimitInCents));
 
     public CustomerReport GenerateCustomerReport(string customerName)
     {
@@ -47,6 +47,14 @@ public sealed class BankingService
     public BankReport GenerateBankReport()
     {
         return new BankReport(BalanceSummary.Of(_accounts.FindAll()));
+    }
+
+    /// <summary>The one path for changing a stored account, so that none can omit the Save.</summary>
+    private void Change(AccountId id, Action<Account> change)
+    {
+        var account = GetAccount(id);
+        change(account);
+        _accounts.Save(account);
     }
 
     private Account GetAccount(AccountId id) =>
