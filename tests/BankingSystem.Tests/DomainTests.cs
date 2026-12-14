@@ -361,22 +361,6 @@ public sealed class DomainTests
         Assert.Equal(50_000, account.OverdraftLimitInCents);
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(-1)]
-    public void Close_RejectsNonzeroBalance(long balance)
-    {
-        var account = CreateAccount(Math.Max(balance, 0));
-        if (balance < 0)
-        {
-            account.SetOverdraftLimit(1);
-            account.Withdraw(1);
-        }
-
-        Assert.Throws<InvalidOperationException>(() => account.Close());
-        Assert.Equal(AccountStatus.ACTIVE, account.Status);
-    }
-
     [Fact]
     [Trait("TC", "TC-08")]
     public void Close_AtZeroBalance_MarksTheAccountClosed()
@@ -397,6 +381,31 @@ public sealed class DomainTests
         account.Close();
 
         Assert.Equal(AccountStatus.CLOSED, account.Status);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-09")]
+    [InlineData(1)]
+    [InlineData(500)]
+    public void Close_AtPositiveBalance_IsRejectedAndStatusUnchanged(long balance)
+    {
+        var account = CreateAccount(balance);
+
+        Assert.Throws<AccountNotEmptyException>(() => account.Close());
+        Assert.Equal(AccountStatus.ACTIVE, account.Status);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-09")]
+    [InlineData(1)]
+    [InlineData(500)]
+    public void Close_AtNegativeBalance_IsRejectedAndStatusUnchanged(long overdraft)
+    {
+        var account = CreateAccountWithLimit(0, 500);
+        account.Withdraw(overdraft);
+
+        Assert.Throws<AccountNotEmptyException>(() => account.Close());
+        Assert.Equal(AccountStatus.ACTIVE, account.Status);
     }
 
     [Fact]

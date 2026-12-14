@@ -3,7 +3,7 @@ namespace BankingSystem.Domain;
 /// <summary>An account held by one customer. Enforces every rule on its balance, limit and status.</summary>
 /// <remarks>
 /// Implements REQ-001, REQ-002, REQ-004, REQ-005, REQ-006, REQ-007, REQ-013, REQ-014, REQ-016, REQ-017,
-/// REQ-018, REQ-019, REQ-022, REQ-024, REQ-026, REQ-032, REQ-037.
+/// REQ-018, REQ-019, REQ-022, REQ-024, REQ-026, REQ-027, REQ-032, REQ-037.
 /// </remarks>
 public sealed class Account
 {
@@ -100,7 +100,7 @@ public sealed class Account
         EnsureActive();
         if (BalanceInCents != 0)
         {
-            throw new InvalidOperationException("An account can only be closed with a zero balance.");
+            throw new AccountNotEmptyException(Id);
         }
 
         Status = AccountStatus.CLOSED;

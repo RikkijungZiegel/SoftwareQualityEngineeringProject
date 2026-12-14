@@ -39,7 +39,7 @@ answers it.
 | `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach` | TC-03 |
 | `REQ-025` | - | review only | | | |
 | `REQ-026` | US-09 | TC-03 | `Account.IsHeldBy` | `IsHeldBy_SameNameIgnoringCaseAndSurroundingWhitespace_IsTrue`, `IsHeldBy_DifferentName_IsFalse` | TC-03 |
-| `REQ-027` | US-05 | TC-09, TC-22 | | | |
+| `REQ-027` | US-05 | TC-09, TC-22 | `Account.Close` | `Close_AtPositiveBalance_IsRejectedAndStatusUnchanged`, `Close_AtNegativeBalance_IsRejectedAndStatusUnchanged` | TC-09 |
 | `REQ-028` | US-12 | TC-10 | | | |
 | `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | | | |
 | `REQ-030` | US-09, US-10 | TC-11, TC-23 | | | |
