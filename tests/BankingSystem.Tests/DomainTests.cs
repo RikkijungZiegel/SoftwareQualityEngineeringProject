@@ -214,14 +214,46 @@ public sealed class DomainTests
         Assert.Equal(balance, account.BalanceInCents);
     }
 
-    [Fact]
-    public void Withdraw_AllowsWithdrawalWithinBalance()
+    [Theory]
+    [Trait("TC", "TC-05")]
+    [InlineData(10_000, 0, 4_000, 6_000)]
+    [InlineData(10_000, 5_000, 12_000, -2_000)]
+    public void Withdraw_WithinAvailableFunds_DecreasesBalance(long balance, long limit, long amount, long expected)
     {
-        var account = CreateAccount(10_000);
+        var account = CreateAccountWithLimit(balance, limit);
 
-        account.Withdraw(4_000);
+        account.Withdraw(amount);
 
-        Assert.Equal(6_000, account.BalanceInCents);
+        Assert.Equal(expected, account.BalanceInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-05")]
+    [InlineData(10_000, 0)]
+    [InlineData(10_000, 5_000)]
+    [InlineData(0, 5_000)]
+    [InlineData(MaximumInCents, MaximumInCents)]
+    public void Withdraw_AtExactlyAvailableFunds_Succeeds(long balance, long limit)
+    {
+        var account = CreateAccountWithLimit(balance, limit);
+
+        account.Withdraw(balance + limit);
+
+        Assert.Equal(-limit, account.BalanceInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-05")]
+    [InlineData(0, 0, 1)]
+    [InlineData(10_000, 0, 10_001)]
+    [InlineData(10_000, 5_000, 15_001)]
+    [InlineData(10_000, 5_000, long.MaxValue)]
+    public void Withdraw_BeyondAvailableFunds_IsRejectedAndBalanceUnchanged(long balance, long limit, long amount)
+    {
+        var account = CreateAccountWithLimit(balance, limit);
+
+        Assert.Throws<InsufficientFundsException>(() => account.Withdraw(amount));
+        Assert.Equal(balance, account.BalanceInCents);
     }
 
     [Fact]
@@ -298,4 +330,11 @@ public sealed class DomainTests
 
     private static Account CreateAccount(long initialBalance = 0, string customerName = "Max Mustermann") =>
         new(new AccountId("12345678"), customerName, initialBalance);
+
+    private static Account CreateAccountWithLimit(long initialBalance, long overdraftLimit)
+    {
+        var account = CreateAccount(initialBalance);
+        account.SetOverdraftLimit(overdraftLimit);
+        return account;
+    }
 }

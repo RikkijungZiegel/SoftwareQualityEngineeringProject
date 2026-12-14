@@ -17,7 +17,7 @@ answers it.
 | `REQ-002` | US-02 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance` | TC-02 |
 | `REQ-003` | US-04 | TC-20 | | | |
 | `REQ-004` | US-05 | TC-08, TC-22 | | | |
-| `REQ-005` | US-07 | TC-05, TC-22 | | | |
+| `REQ-005` | US-07 | TC-05, TC-22 | `Account.Withdraw` | `Withdraw_WithinAvailableFunds_DecreasesBalance`, `Withdraw_AtExactlyAvailableFunds_Succeeds` | TC-05 |
 | `REQ-006` | US-06 | TC-04 | `Account.Deposit` | `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance` | TC-04 |
 | `REQ-007` | US-08 | TC-07, TC-22 | | | |
 | `REQ-008` | US-09, US-13 | TC-23 | | | |
@@ -29,7 +29,7 @@ answers it.
 | `REQ-014` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit` | `Deposit_OfZero_IsRejectedAndBalanceUnchanged` | TC-04 |
 | `REQ-015` | US-04 | TC-20 | | | |
 | `REQ-016` | US-08 | TC-07, TC-22 | | | |
-| `REQ-017` | US-07 | TC-05 | | | |
+| `REQ-017` | US-07 | TC-05 | `Account.Withdraw` | `Withdraw_BeyondAvailableFunds_IsRejectedAndBalanceUnchanged` | TC-05 |
 | `REQ-018` | US-02 | TC-02 | `Account` constructor | `Account_WithNegativeInitialBalance_IsRejected` | TC-02 |
 | `REQ-019` | US-08 | TC-07 | | | |
 | `REQ-020` | US-05, US-12 | TC-10, TC-22 | | | |
