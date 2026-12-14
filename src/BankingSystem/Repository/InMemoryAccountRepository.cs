@@ -2,6 +2,8 @@ using BankingSystem.Domain;
 
 namespace BankingSystem.Repository;
 
+/// <summary>Holds the accounts in memory for the duration of a run.</summary>
+/// <remarks>Implements REQ-011, REQ-023, REQ-029.</remarks>
 public sealed class InMemoryAccountRepository : IAccountRepository
 {
     private readonly Dictionary<AccountId, Account> _accounts = new();
@@ -12,21 +14,8 @@ public sealed class InMemoryAccountRepository : IAccountRepository
         _accounts[account.Id] = account;
     }
 
-    public Account? FindById(AccountId accountId) =>
-        _accounts.TryGetValue(accountId, out var account) ? account : null;
-
-    public bool ExistsById(AccountId accountId) => _accounts.ContainsKey(accountId);
-
-    public IReadOnlyList<Account> FindByCustomerName(string customerName)
-    {
-        ArgumentNullException.ThrowIfNull(customerName);
-        return Array.AsReadOnly(_accounts.Values
-            .Where(account => string.Equals(
-                account.CustomerName,
-                customerName,
-                StringComparison.OrdinalIgnoreCase))
-            .ToArray());
-    }
+    public Account? FindById(AccountId id) =>
+        _accounts.TryGetValue(id, out var account) ? account : null;
 
     public IReadOnlyList<Account> FindAll() =>
         Array.AsReadOnly(_accounts.Values.ToArray());

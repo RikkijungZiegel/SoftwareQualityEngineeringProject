@@ -16,7 +16,7 @@ public sealed class BankingService
     public Account OpenAccount(string accountId, string customerName, long initialBalanceInCents)
     {
         var id = new AccountId(accountId);
-        if (_accountRepository.ExistsById(id))
+        if (_accountRepository.FindById(id) is not null)
         {
             throw new DuplicateAccountIdException(id);
         }
@@ -44,7 +44,7 @@ public sealed class BankingService
     public CustomerReport GenerateCustomerReport(string customerName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(customerName);
-        var accounts = _accountRepository.FindByCustomerName(customerName);
+        var accounts = _accountRepository.FindAll().Where(account => account.IsHeldBy(customerName)).ToArray();
         return new CustomerReport(customerName, accounts);
     }
 
