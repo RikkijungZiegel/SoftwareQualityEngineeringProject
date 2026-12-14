@@ -162,25 +162,56 @@ public sealed class DomainTests
         Assert.All(accounts, account => Assert.True(account.IsHeldBy("Max Mustermann")));
     }
 
+    [Theory]
+    [Trait("TC", "TC-04")]
+    [InlineData(0, 1, 1)]
+    [InlineData(10_000, 5_025, 15_025)]
+    [InlineData(0, MaximumInCents, MaximumInCents)]
+    [InlineData(MaximumInCents - 1, 1, MaximumInCents)]
+    public void Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance(long balance, long amount, long expected)
+    {
+        var account = CreateAccount(balance);
+
+        account.Deposit(amount);
+
+        Assert.Equal(expected, account.BalanceInCents);
+    }
+
     [Fact]
-    public void Deposit_UpdatesBalanceInCents()
+    [Trait("TC", "TC-04")]
+    public void Deposit_OfZero_IsRejectedAndBalanceUnchanged()
     {
         var account = CreateAccount(10_000);
 
-        account.Deposit(5_025);
-
-        Assert.Equal(15_025, account.BalanceInCents);
+        Assert.Throws<InvalidAmountException>(() => account.Deposit(0));
+        Assert.Equal(10_000, account.BalanceInCents);
     }
 
     [Theory]
-    [InlineData(0)]
+    [Trait("TC", "TC-04")]
+    [InlineData(-1)]
     [InlineData(-500)]
-    public void Deposit_RejectsNonpositiveAmounts(long amount)
+    [InlineData(long.MinValue)]
+    public void Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged(long amount)
     {
-        var account = CreateAccount(15_025);
+        var account = CreateAccount(10_000);
 
         Assert.Throws<InvalidAmountException>(() => account.Deposit(amount));
-        Assert.Equal(15_025, account.BalanceInCents);
+        Assert.Equal(10_000, account.BalanceInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-04")]
+    [InlineData(0, MaximumInCents + 1)]
+    [InlineData(1, MaximumInCents)]
+    [InlineData(MaximumInCents, 1)]
+    [InlineData(10_000, long.MaxValue)]
+    public void Deposit_BeyondMaximumBalance_IsRejectedAndBalanceUnchanged(long balance, long amount)
+    {
+        var account = CreateAccount(balance);
+
+        Assert.Throws<InvalidAmountException>(() => account.Deposit(amount));
+        Assert.Equal(balance, account.BalanceInCents);
     }
 
     [Fact]

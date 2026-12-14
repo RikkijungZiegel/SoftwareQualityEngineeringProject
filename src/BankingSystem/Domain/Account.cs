@@ -1,7 +1,7 @@
 namespace BankingSystem.Domain;
 
 /// <summary>An account held by one customer. Enforces every rule on its balance, limit and status.</summary>
-/// <remarks>Implements REQ-001, REQ-002, REQ-013, REQ-018, REQ-024, REQ-026, REQ-032.</remarks>
+/// <remarks>Implements REQ-001, REQ-002, REQ-006, REQ-013, REQ-014, REQ-018, REQ-022, REQ-024, REQ-026, REQ-032.</remarks>
 public sealed class Account
 {
     private const long MaximumInCents = 1_000_000_000_000;
@@ -46,7 +46,13 @@ public sealed class Account
             throw new InvalidAmountException("Deposit amount must be greater than zero.");
         }
 
-        BalanceInCents = checked(BalanceInCents + amountInCents);
+        // Compared by subtraction, so that no amount can overflow the sum.
+        if (amountInCents > MaximumInCents - BalanceInCents)
+        {
+            throw new InvalidAmountException("Deposit would exceed the maximum balance.");
+        }
+
+        BalanceInCents += amountInCents;
     }
 
     public void Withdraw(long amountInCents)

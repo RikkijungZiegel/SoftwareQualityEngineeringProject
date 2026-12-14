@@ -18,7 +18,7 @@ answers it.
 | `REQ-003` | US-04 | TC-20 | | | |
 | `REQ-004` | US-05 | TC-08, TC-22 | | | |
 | `REQ-005` | US-07 | TC-05, TC-22 | | | |
-| `REQ-006` | US-06 | TC-04 | | | |
+| `REQ-006` | US-06 | TC-04 | `Account.Deposit` | `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance` | TC-04 |
 | `REQ-007` | US-08 | TC-07, TC-22 | | | |
 | `REQ-008` | US-09, US-13 | TC-23 | | | |
 | `REQ-009` | US-10 | TC-24 | | | |
@@ -26,7 +26,7 @@ answers it.
 | `REQ-011` | - | TC-18 | | | |
 | `REQ-012` | US-11 | TC-25 – TC-30 | | | |
 | `REQ-013` | US-01, US-02 | TC-03 | `Account` constructor | `Account_WithNonEmptyCustomerName_KeepsTheNameTrimmed`, `Account_WithCustomerNameEmptyAfterTrimming_IsRejected`, `Account_WithEmptyNameAndNegativeBalance_IsRejectedForTheName` | TC-03 |
-| `REQ-014` | US-06, US-07 | TC-04, TC-06 | | | |
+| `REQ-014` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit` | `Deposit_OfZero_IsRejectedAndBalanceUnchanged` | TC-04 |
 | `REQ-015` | US-04 | TC-20 | | | |
 | `REQ-016` | US-08 | TC-07, TC-22 | | | |
 | `REQ-017` | US-07 | TC-05 | | | |
@@ -34,7 +34,7 @@ answers it.
 | `REQ-019` | US-08 | TC-07 | | | |
 | `REQ-020` | US-05, US-12 | TC-10, TC-22 | | | |
 | `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | |
-| `REQ-022` | US-06, US-07 | TC-04, TC-06 | | | |
+| `REQ-022` | US-06, US-07 | TC-04, TC-06 | `Account.Deposit` | `Deposit_OfNegativeAmount_IsRejectedAndBalanceUnchanged` | TC-04 |
 | `REQ-023` | - | TC-19 | | | |
 | `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach` | TC-03 |
 | `REQ-025` | - | review only | | | |
@@ -44,7 +44,7 @@ answers it.
 | `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | | | |
 | `REQ-030` | US-09, US-10 | TC-11, TC-23 | | | |
 | `REQ-031` | US-13 | TC-12 | | | |
-| `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected` | TC-02 |
+| `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor, `Account.Deposit` | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected`, `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance`, `Deposit_BeyondMaximumBalance_IsRejectedAndBalanceUnchanged` | TC-02, TC-04 |
 | `REQ-033` | US-15 | TC-13, TC-14, TC-15 | | | |
 | `REQ-034` | US-15 | review only | | | |
 | `REQ-035` | US-15 | TC-13 | | | |
