@@ -21,15 +21,17 @@ jobs:
       - name: Run tests with coverage
         run: dotnet test BankingSystem.slnx --configuration Release --collect:"XPlat Code Coverage" --results-directory TestResults
 
-      - name: Save coverage report
+      - name: Install ReportGenerator
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Generate HTML report
+        run: reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-targetdir:coverage-report" "-reporttypes:Html"
+
+      - name: Save HTML report
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
-          path: TestResults/**/coverage.cobertura.xml
+          path: coverage-report
           if-no-files-found: error
-
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
-        with:
-          files: TestResults/**/coverage.cobertura.xml
-          token: ${{ secrets.CODECOV_TOKEN }}

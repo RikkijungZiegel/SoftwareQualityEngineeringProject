@@ -1,3 +1,7 @@
 # Software Quality Engineering Project
 
-[![Code coverage](https://codecov.io/gh/RikkijungZiegel/SoftwareQualityEngineeringProject/branch/main/graph/badge.svg)](https://codecov.io/gh/RikkijungZiegel/SoftwareQualityEngineeringProject)
+Der HTML-Coverage-Bericht wird bei jedem Push auf `main` und bei Pull Requests als GitHub-Actions-Artefakt erstellt.
+
+[Coverage-Bericht in GitHub Actions öffnen](https://github.com/rikkiyoungboy/SoftwareQualityEngineeringProject/actions/workflows/code-coverage.yml)
+
+Öffne dort einen Workflow-Lauf und lade unter **Artifacts** `coverage-report` herunter. Entpacke die Datei und öffne `index.html`.
