@@ -4,9 +4,9 @@ A command-line banking application built with C# and .NET 10. It demonstrates ba
 
 ## Features
 
-- Open accounts with a unique, eight-digit account ID.
+- Open accounts; the system assigns each a unique, eight-digit account ID.
 - View account details and current status.
-- Deposit and withdraw amounts entered as whole numbers of cents.
+- Deposit and withdraw amounts entered in euros and cents.
 - Configure an overdraft limit for an account.
 - Close an account when its balance is zero.
 - Generate customer and bank reports with account balances and totals.
@@ -26,7 +26,7 @@ From the repository root, run:
 dotnet run --project .\src\BankingSystem\BankingSystem.csproj
 ```
 
-Follow the numbered menu to open or view accounts, make transactions, change overdraft limits, close accounts, or generate reports. Account IDs must contain exactly eight digits and cannot be `00000000`. Monetary values are entered as whole numbers of cents; for example, `2500` means 2,500 cents.
+Follow the numbered menu to open or view accounts, make transactions, change overdraft limits, close accounts, or generate reports. The system assigns the account ID when an account is opened. An ID entered to look up an existing account must contain exactly eight digits and cannot be `00000000`. Monetary values are entered in euros and cents with exactly two decimals; for example, `25,00` or `25.00`.
 
 ## Run the tests
 
@@ -34,6 +34,12 @@ Run the test suite from the repository root:
 
 ```powershell
 dotnet test .\BankingSystem.slnx
+```
+
+Plain `dotnet test` does not enforce coverage. To fail the run below 85% line or 80% branch coverage:
+
+```powershell
+dotnet test .\BankingSystem.slnx /p:CollectCoverage=true /p:Threshold=85%2c80 /p:ThresholdType=line%2cbranch
 ```
 
 The test project uses xUnit, Moq, and Coverlet.
