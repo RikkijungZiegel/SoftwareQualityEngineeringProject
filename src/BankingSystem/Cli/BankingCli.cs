@@ -98,7 +98,7 @@ public sealed class BankingCli
         }
 
         var account = _bankingService.OpenAccount(accountId, customerName, balance);
-        _output.WriteLine($"Account {account.AccountId} opened.");
+        _output.WriteLine($"Account {account.Id} opened.");
     }
 
     private void ShowAccountDetails()
@@ -112,7 +112,7 @@ public sealed class BankingCli
 
         var account = _bankingService.GetAccountDetails(accountId);
         _output.WriteLine(
-            $"Account ID: {account.AccountId}; Customer: {account.CustomerName}; " +
+            $"Account ID: {account.Id}; Customer: {account.CustomerName}; " +
             $"Status: {account.Status}; Balance: {account.BalanceInCents} cents; " +
             $"Overdraft limit: {account.OverdraftLimitInCents} cents");
     }
@@ -178,7 +178,7 @@ public sealed class BankingCli
         foreach (var account in accounts)
         {
             _output.WriteLine(
-                $"{account.AccountId}: {account.CustomerName}, " +
+                $"{account.Id}: {account.CustomerName}, " +
                 $"{account.BalanceInCents} cents, {account.Status}");
         }
     }

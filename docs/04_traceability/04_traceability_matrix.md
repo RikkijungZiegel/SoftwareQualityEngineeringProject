@@ -13,8 +13,8 @@ answers it.
 
 | Requirement | User story | Test case | Type | Test method | Commit |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `REQ-001` | US-01 | TC-02 | | | |
-| `REQ-002` | US-02 | TC-02 | | | |
+| `REQ-001` | US-01 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WhenCreated_KeepsTheGivenIdentity`, `Account_WhenCreated_IsActive`, `Account_WhenCreated_HasNoOverdraftLimit` | TC-02 |
+| `REQ-002` | US-02 | TC-02 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance` | TC-02 |
 | `REQ-003` | US-04 | TC-20 | | | |
 | `REQ-004` | US-05 | TC-08, TC-22 | | | |
 | `REQ-005` | US-07 | TC-05, TC-22 | | | |
@@ -30,7 +30,7 @@ answers it.
 | `REQ-015` | US-04 | TC-20 | | | |
 | `REQ-016` | US-08 | TC-07, TC-22 | | | |
 | `REQ-017` | US-07 | TC-05 | | | |
-| `REQ-018` | US-02 | TC-02 | | | |
+| `REQ-018` | US-02 | TC-02 | `Account` constructor | `Account_WithNegativeInitialBalance_IsRejected` | TC-02 |
 | `REQ-019` | US-08 | TC-07 | | | |
 | `REQ-020` | US-05, US-12 | TC-10, TC-22 | | | |
 | `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | |
@@ -44,7 +44,7 @@ answers it.
 | `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | | | |
 | `REQ-030` | US-09, US-10 | TC-11, TC-23 | | | |
 | `REQ-031` | US-13 | TC-12 | | | |
-| `REQ-032` | US-14 | TC-02, TC-04, TC-07 | | | |
+| `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected` | TC-02 |
 | `REQ-033` | US-15 | TC-13, TC-14, TC-15 | | | |
 | `REQ-034` | US-15 | review only | | | |
 | `REQ-035` | US-15 | TC-13 | | | |

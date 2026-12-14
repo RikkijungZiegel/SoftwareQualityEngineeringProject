@@ -4,6 +4,9 @@ namespace BankingSystem.Tests;
 
 public sealed class DomainTests
 {
+    /// <summary>The cap of REQ-032, restated here so the tests do not depend on the production constant.</summary>
+    private const long MaximumInCents = 1_000_000_000_000;
+
     [Theory]
     [Trait("TC", "TC-01")]
     [InlineData("00000001")]
@@ -42,22 +45,57 @@ public sealed class DomainTests
     }
 
     [Theory]
+    [Trait("TC", "TC-02")]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(15_000)]
+    [InlineData(MaximumInCents)]
+    public void Account_WithInitialBalanceInRange_IsCreatedWithThatBalance(long initialBalance)
+    {
+        var account = CreateAccount(initialBalance);
+
+        Assert.Equal(initialBalance, account.BalanceInCents);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-02")]
+    public void Account_WhenCreated_KeepsTheGivenIdentity()
+    {
+        var id = new AccountId("12345678");
+
+        Assert.Equal(id, new Account(id, "Max Mustermann", 0).Id);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-02")]
+    public void Account_WhenCreated_IsActive()
+    {
+        Assert.Equal(AccountStatus.ACTIVE, CreateAccount().Status);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-02")]
+    public void Account_WhenCreated_HasNoOverdraftLimit()
+    {
+        Assert.Equal(0, CreateAccount().OverdraftLimitInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-02")]
     [InlineData(-1)]
-    public void Account_RejectsNegativeInitialBalance(long initialBalance)
+    [InlineData(long.MinValue)]
+    public void Account_WithNegativeInitialBalance_IsRejected(long initialBalance)
     {
         Assert.Throws<InvalidAmountException>(() => CreateAccount(initialBalance));
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void Account_AcceptsZeroAndPositiveInitialBalance(long initialBalance)
+    [Trait("TC", "TC-02")]
+    [InlineData(MaximumInCents + 1)]
+    [InlineData(long.MaxValue)]
+    public void Account_WithInitialBalanceAboveMaximum_IsRejected(long initialBalance)
     {
-        var account = CreateAccount(initialBalance);
-
-        Assert.Equal(initialBalance, account.BalanceInCents);
-        Assert.Equal(0, account.OverdraftLimitInCents);
-        Assert.Equal(AccountStatus.ACTIVE, account.Status);
+        Assert.Throws<InvalidAmountException>(() => CreateAccount(initialBalance));
     }
 
     [Theory]

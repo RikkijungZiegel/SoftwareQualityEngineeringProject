@@ -1,16 +1,20 @@
 namespace BankingSystem.Domain;
 
+/// <summary>An account held by one customer. Enforces every rule on its balance, limit and status.</summary>
+/// <remarks>Implements REQ-001, REQ-002, REQ-018, REQ-032.</remarks>
 public sealed class Account
 {
-    public AccountId AccountId { get; }
+    private const long MaximumInCents = 1_000_000_000_000;
+
+    public AccountId Id { get; }
     public string CustomerName { get; }
     public AccountStatus Status { get; private set; }
     public long BalanceInCents { get; private set; }
     public long OverdraftLimitInCents { get; private set; }
 
-    public Account(AccountId accountId, string customerName, long initialBalanceInCents)
+    public Account(AccountId id, string customerName, long initialBalanceInCents)
     {
-        _ = accountId.Value;
+        _ = id.Value;
 
         if (string.IsNullOrWhiteSpace(customerName))
         {
@@ -22,7 +26,12 @@ public sealed class Account
             throw new InvalidAmountException("Initial balance cannot be negative.");
         }
 
-        AccountId = accountId;
+        if (initialBalanceInCents > MaximumInCents)
+        {
+            throw new InvalidAmountException("Initial balance exceeds the maximum balance.");
+        }
+
+        Id = id;
         CustomerName = customerName;
         BalanceInCents = initialBalanceInCents;
         OverdraftLimitInCents = 0;
@@ -50,7 +59,7 @@ public sealed class Account
 
         if (BalanceInCents < amountInCents - OverdraftLimitInCents)
         {
-            throw new InsufficientFundsException(AccountId);
+            throw new InsufficientFundsException(Id);
         }
 
         BalanceInCents -= amountInCents;
@@ -66,7 +75,7 @@ public sealed class Account
 
         if (BalanceInCents < -newLimitInCents)
         {
-            throw new InsufficientFundsException(AccountId);
+            throw new InsufficientFundsException(Id);
         }
 
         OverdraftLimitInCents = newLimitInCents;
@@ -87,7 +96,7 @@ public sealed class Account
     {
         if (Status == AccountStatus.CLOSED)
         {
-            throw new AccountClosedException(AccountId);
+            throw new AccountClosedException(Id);
         }
     }
 }

@@ -14,7 +14,7 @@ public sealed class BankingServiceTests
 
         var account = service.OpenAccount("12345678", "Max Mustermann", 15_000);
 
-        Assert.Same(account, repository.FindById(account.AccountId));
+        Assert.Same(account, repository.FindById(account.Id));
         Assert.Equal(AccountStatus.ACTIVE, account.Status);
         Assert.Equal(15_000, account.BalanceInCents);
     }
@@ -68,7 +68,7 @@ public sealed class BankingServiceTests
         service.CloseAccount("12345678");
 
         Assert.Equal(AccountStatus.CLOSED, account.Status);
-        Assert.Same(account, repository.FindById(account.AccountId));
+        Assert.Same(account, repository.FindById(account.Id));
     }
 
     [Fact]

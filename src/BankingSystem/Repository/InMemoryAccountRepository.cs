@@ -9,7 +9,7 @@ public sealed class InMemoryAccountRepository : IAccountRepository
     public void Save(Account account)
     {
         ArgumentNullException.ThrowIfNull(account);
-        _accounts[account.AccountId] = account;
+        _accounts[account.Id] = account;
     }
 
     public Account? FindById(AccountId accountId) =>

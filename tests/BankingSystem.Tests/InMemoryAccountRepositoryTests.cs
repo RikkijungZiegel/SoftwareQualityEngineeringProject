@@ -13,8 +13,8 @@ public sealed class InMemoryAccountRepositoryTests
 
         repository.Save(account);
 
-        Assert.Same(account, repository.FindById(account.AccountId));
-        Assert.True(repository.ExistsById(account.AccountId));
+        Assert.Same(account, repository.FindById(account.Id));
+        Assert.True(repository.ExistsById(account.Id));
     }
 
     [Fact]
@@ -63,8 +63,8 @@ public sealed class InMemoryAccountRepositoryTests
 
         account.Close();
 
-        Assert.Same(account, repository.FindById(account.AccountId));
-        Assert.True(repository.ExistsById(account.AccountId));
+        Assert.Same(account, repository.FindById(account.Id));
+        Assert.True(repository.ExistsById(account.Id));
         Assert.Equal(AccountStatus.CLOSED, repository.FindAll().Single().Status);
     }
 
