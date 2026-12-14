@@ -13,7 +13,11 @@ public sealed class BankingCliTests
 {
     private const string Open = "1";
     private const string Details = "2";
+    private const string Deposit = "4";
+    private const string Withdraw = "5";
     private const string SetLimit = "6";
+    private const string CustomerReport = "7";
+    private const string BankReport = "8";
     private const string Quit = "0";
 
     private readonly InMemoryAccountRepository _repository = new();
@@ -98,6 +102,58 @@ public sealed class BankingCliTests
         Run([.. opening.Take(answersGiven), null, .. opening, Quit]);
 
         Assert.Empty(_repository.FindAll());
+    }
+
+    [Fact]
+    [Trait("TC", "TC-26")]
+    public void DepositAndWithdraw_ChangeTheStoredBalance()
+    {
+        Run(Open, "Max Mustermann", "100,00",
+            Deposit, "00000001", "50,25",
+            Withdraw, "00000001", "40,00", Quit);
+
+        Assert.Equal(11_025, Stored("00000001").BalanceInCents);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-26")]
+    public void CustomerReport_AfterBookings_ShowsThatCustomersAccountsAndTotal()
+    {
+        OpenThreeAccountsAndBook();
+
+        var output = Run(CustomerReport, "max mustermann", Quit);
+
+        AssertInOrder(output, "00000001", "110,25", "00000003", "20,50", "130,75");
+        Assert.DoesNotContain("00000002", output);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-26")]
+    public void BankReport_AfterBookings_ShowsEveryAccountAndTheTotal()
+    {
+        OpenThreeAccountsAndBook();
+
+        var output = Run(BankReport, Quit);
+
+        AssertInOrder(output, "00000001", "110,25", "00000002", "300,00", "00000003", "20,50", "430,75");
+    }
+
+    private void OpenThreeAccountsAndBook() =>
+        Run(Open, "Max Mustermann", "100,00",
+            Open, "Erika Musterfrau", "300,00",
+            Open, "Max Mustermann", "20,50",
+            Deposit, "00000001", "50,25",
+            Withdraw, "00000001", "40,00", Quit);
+
+    private static void AssertInOrder(string output, params string[] values)
+    {
+        var position = 0;
+        foreach (var value in values)
+        {
+            var found = output.IndexOf(value, position, StringComparison.Ordinal);
+            Assert.True(found >= 0, $"'{value}' is missing after position {position} of: {output}");
+            position = found + value.Length;
+        }
     }
 
     /// <summary>Runs one session over the accounts of the earlier ones and returns what it showed.</summary>
