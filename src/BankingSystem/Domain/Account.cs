@@ -1,9 +1,12 @@
 namespace BankingSystem.Domain;
 
-/// <summary>An account held by one customer. Enforces every rule on its balance, limit and status.</summary>
+/// <summary>
+/// An account held by one customer, who is known only by the name on it. Enforces every rule on its
+/// balance, limit and status.
+/// </summary>
 /// <remarks>
 /// Implements REQ-001, REQ-002, REQ-004, REQ-005, REQ-006, REQ-007, REQ-013, REQ-014, REQ-016, REQ-017,
-/// REQ-018, REQ-019, REQ-020, REQ-022, REQ-024, REQ-026, REQ-027, REQ-028, REQ-032, REQ-037.
+/// REQ-018, REQ-019, REQ-020, REQ-022, REQ-024, REQ-025, REQ-026, REQ-027, REQ-028, REQ-032, REQ-037.
 /// </remarks>
 public sealed class Account
 {
