@@ -195,8 +195,9 @@ entry and the traceability matrix is mechanically checkable rather than asserted
 | `TC-28` | E2E | `REQ-012` (`US-08`) | Grant a limit and overdraw through the menu |
 | `TC-29` | E2E | `REQ-012` (`US-15`) | Both separators accepted; malformed entry re-prompts |
 | `TC-30` | E2E | `REQ-012` (`US-13`, `US-16`) | Unknown customer report; exhausted identity space |
+| `TC-31` | Unit (mock) | `REQ-008`, `REQ-009`, `REQ-031` | `ReportService` selects one customer's accounts, returns every account for the bank, and an empty report for an unknown name |
 
-Thirty cases cover 36 of the 38 requirements. Estimated at roughly 60 test methods, since boundary values
+Thirty-one cases cover 36 of the 38 requirements. Estimated at roughly 60 test methods, since boundary values
 are `[Theory]` data rather than separate methods.
 
 ### 3.3.3 Requirements not verified by a test

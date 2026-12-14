@@ -20,8 +20,8 @@ answers it.
 | `REQ-005` | US-07 | TC-05, TC-22 | `Account.Withdraw` | `Withdraw_WithinAvailableFunds_DecreasesBalance`, `Withdraw_AtExactlyAvailableFunds_Succeeds` | TC-05 | |
 | `REQ-006` | US-06 | TC-04 | `Account.Deposit` | `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance` | TC-04 | ✓ |
 | `REQ-007` | US-08 | TC-07, TC-22 | `Account.SetOverdraftLimit` | `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet` | TC-07 | |
-| `REQ-008` | US-09, US-13 | TC-23 | | | | |
-| `REQ-009` | US-10 | TC-24 | | | | |
+| `REQ-008` | US-09, US-13 | TC-23, TC-31 | | | | |
+| `REQ-009` | US-10 | TC-24, TC-31 | | | | |
 | `REQ-010` | US-03 | TC-01 | `AccountId` | `AccountId_WithEightDigitsNotAllZero_IsAccepted`, `AccountId_WithInvalidFormat_IsRejected`, `Account_WithUninitialisedAccountId_IsRejected` | TC-01 | ✓ |
 | `REQ-011` | - | TC-18 | `InMemoryAccountRepository` | `FindById_ForASavedAccount_ReturnsIt`, `FindById_ForAnUnknownIdentity_ReturnsNull`, `Save_ForAnIdentityAlreadyStored_ReplacesTheStoredAccount`, `FindAll_OnANewRepository_HoldsNothingFromAnEarlierOne` | TC-18 | ✓ |
 | `REQ-012` | US-11 | TC-25 – TC-30 | | | | |
@@ -43,7 +43,7 @@ answers it.
 | `REQ-028` | US-12 | TC-10 | `Account`, `AccountStatus` | `ClosedAccount_AfterEveryOperation_RemainsClosed` | TC-10 | ✓ |
 | `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | `IAccountReader`, `InMemoryAccountRepository` | `FindAll_WithActiveAndClosedAccounts_ReturnsBoth`, `FindById_ForAClosedAccount_ReturnsIt` | TC-18 | |
 | `REQ-030` | US-09, US-10 | TC-11, TC-23, TC-24 | `BalanceSummary.Of` | `Of_AccountsInAnyOrder_ListsThemByAscendingIdentity`, `Of_OneOrMoreAccounts_TotalsTheirBalances` | TC-11 | |
-| `REQ-031` | US-13 | TC-12 | `BalanceSummary.Of` | `Of_NoAccounts_ListsNone`, `Of_NoAccounts_TotalsZero` | TC-12 | ✓ |
+| `REQ-031` | US-13 | TC-12, TC-31 | `BalanceSummary.Of` | `Of_NoAccounts_ListsNone`, `Of_NoAccounts_TotalsZero` | TC-12 | |
 | `REQ-032` | US-14 | TC-02, TC-04, TC-07 | `Account` constructor, `Account.Deposit`, `Account.SetOverdraftLimit` | `Account_WithInitialBalanceInRange_IsCreatedWithThatBalance`, `Account_WithInitialBalanceAboveMaximum_IsRejected`, `Deposit_OfPositiveAmountUpToMaximum_IncreasesBalance`, `Deposit_BeyondMaximumBalance_IsRejectedAndBalanceUnchanged`, `SetOverdraftLimit_BetweenZeroAndMaximum_IsSet`, `SetOverdraftLimit_AboveMaximum_IsRejectedAndLimitUnchanged` | TC-02, TC-04, TC-07 | ✓ |
 | `REQ-033` | US-15 | TC-13, TC-14, TC-15 | | | | |
 | `REQ-034` | US-15 | review only | | | | |
