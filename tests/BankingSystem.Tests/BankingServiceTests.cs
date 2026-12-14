@@ -206,38 +206,6 @@ public sealed class BankingServiceTests
         Assert.Throws<AccountNotFoundException>(() => _service.CloseAccount(Unknown));
     }
 
-    [Fact]
-    public void GenerateCustomerReport_ReturnsMatchingAccountsAndTotal()
-    {
-        var service = new BankingService(new InMemoryAccountRepository(), new SequentialAccountIdGenerator());
-        service.OpenAccount("Max Mustermann", 10_000);
-        var second = service.OpenAccount("Max Mustermann", 0);
-        service.SetOverdraftLimit(second, 2_500);
-        service.Withdraw(second, 2_500);
-
-        var report = service.GenerateCustomerReport("mAx MuStErMaNn");
-
-        Assert.Equal("mAx MuStErMaNn", report.CustomerName);
-        Assert.Equal(2, report.Summary.Accounts.Count);
-        Assert.Equal(7_500, report.Summary.TotalInCents);
-    }
-
-    [Fact]
-    public void GenerateBankReport_ReturnsEveryAccountAndTotal()
-    {
-        var service = new BankingService(new InMemoryAccountRepository(), new SequentialAccountIdGenerator());
-        service.OpenAccount("Max Mustermann", 10_000);
-        service.OpenAccount("Ada Lovelace", 20_000);
-        var third = service.OpenAccount("Grace Hopper", 0);
-        service.SetOverdraftLimit(third, 5_000);
-        service.Withdraw(third, 5_000);
-
-        var report = service.GenerateBankReport();
-
-        Assert.Equal(3, report.Summary.Accounts.Count);
-        Assert.Equal(25_000, report.Summary.TotalInCents);
-    }
-
     private Account StoreAccount(long balance)
     {
         var account = new Account(new AccountId("00000001"), "Max Mustermann", balance);

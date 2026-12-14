@@ -7,17 +7,20 @@ namespace BankingSystem.Cli;
 public sealed class BankingCli
 {
     private readonly BankingService _bankingService;
+    private readonly ReportService _reportService;
     private readonly TextReader _input;
     private readonly TextWriter _output;
     private bool _inputEnded;
 
-    public BankingCli(BankingService bankingService, TextReader input, TextWriter output)
+    public BankingCli(
+        BankingService bankingService, ReportService reportService, TextReader input, TextWriter output)
     {
         ArgumentNullException.ThrowIfNull(bankingService);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
 
         _bankingService = bankingService;
+        _reportService = reportService;
         _input = input;
         _output = output;
     }
@@ -158,7 +161,7 @@ public sealed class BankingCli
             return;
         }
 
-        var report = _bankingService.GenerateCustomerReport(customerName);
+        var report = _reportService.GenerateCustomerReport(customerName);
         _output.WriteLine($"Customer: {report.CustomerName}");
         WriteAccounts(report.Summary.Accounts);
         _output.WriteLine($"Total balance: {report.Summary.TotalInCents} cents");
@@ -166,7 +169,7 @@ public sealed class BankingCli
 
     private void ShowBankReport()
     {
-        var report = _bankingService.GenerateBankReport();
+        var report = _reportService.GenerateBankReport();
         WriteAccounts(report.Summary.Accounts);
         _output.WriteLine($"Total bank balance: {report.Summary.TotalInCents} cents");
     }

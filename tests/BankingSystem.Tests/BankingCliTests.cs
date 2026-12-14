@@ -62,10 +62,12 @@ public sealed class BankingCliTests
 
     private static string RunCli(params string[] inputs)
     {
-        var bankingService = new BankingService(new InMemoryAccountRepository(), new SequentialAccountIdGenerator());
+        var repository = new InMemoryAccountRepository();
+        var bankingService = new BankingService(repository, new SequentialAccountIdGenerator());
+        var reportService = new ReportService(repository);
         using var input = new StringReader(string.Join(Environment.NewLine, inputs));
         using var output = new StringWriter();
-        new BankingCli(bankingService, input, output).Run();
+        new BankingCli(bankingService, reportService, input, output).Run();
         return output.ToString();
     }
 }
