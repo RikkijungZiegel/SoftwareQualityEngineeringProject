@@ -99,19 +99,67 @@ public sealed class DomainTests
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData("  ")]
-    public void Account_RejectsEmptyCustomerName(string customerName)
+    [Trait("TC", "TC-03")]
+    [InlineData("a", "a")]
+    [InlineData("Max Mustermann", "Max Mustermann")]
+    [InlineData(" Max Mustermann ", "Max Mustermann")]
+    public void Account_WithNonEmptyCustomerName_KeepsTheNameTrimmed(string customerName, string expected)
     {
-        Assert.Throws<ArgumentException>(() =>
-            new Account(new AccountId("12345678"), customerName, 0));
+        Assert.Equal(expected, CreateAccount(customerName: customerName).CustomerName);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-03")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("\t\r\n")]
+    public void Account_WithCustomerNameEmptyAfterTrimming_IsRejected(string? customerName)
+    {
+        Assert.Throws<InvalidCustomerNameException>(() => CreateAccount(customerName: customerName!));
     }
 
     [Fact]
-    public void Account_RejectsNullCustomerName()
+    [Trait("TC", "TC-03")]
+    public void Account_WithEmptyNameAndNegativeBalance_IsRejectedForTheName()
     {
-        Assert.Throws<ArgumentException>(() =>
-            new Account(new AccountId("12345678"), null!, 0));
+        Assert.Throws<InvalidCustomerNameException>(() => CreateAccount(-1, " "));
+    }
+
+    [Theory]
+    [Trait("TC", "TC-03")]
+    [InlineData("Max Mustermann")]
+    [InlineData("max mustermann")]
+    [InlineData("MAX MUSTERMANN")]
+    [InlineData(" Max Mustermann ")]
+    public void IsHeldBy_SameNameIgnoringCaseAndSurroundingWhitespace_IsTrue(string customerName)
+    {
+        Assert.True(CreateAccount(customerName: "Max Mustermann").IsHeldBy(customerName));
+    }
+
+    [Theory]
+    [Trait("TC", "TC-03")]
+    [InlineData("MaxMustermann")]
+    [InlineData("Max  Mustermann")]
+    [InlineData("Max")]
+    [InlineData("Erika Musterfrau")]
+    [InlineData("")]
+    public void IsHeldBy_DifferentName_IsFalse(string customerName)
+    {
+        Assert.False(CreateAccount(customerName: "Max Mustermann").IsHeldBy(customerName));
+    }
+
+    [Fact]
+    [Trait("TC", "TC-03")]
+    public void IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach()
+    {
+        Account[] accounts =
+        [
+            new(new AccountId("00000001"), "Max Mustermann", 0),
+            new(new AccountId("00000002"), " max mustermann", 0)
+        ];
+
+        Assert.All(accounts, account => Assert.True(account.IsHeldBy("Max Mustermann")));
     }
 
     [Fact]
@@ -217,6 +265,6 @@ public sealed class DomainTests
         Assert.Throws<AccountClosedException>(() => account.Close());
     }
 
-    private static Account CreateAccount(long initialBalance = 0) =>
-        new(new AccountId("12345678"), "Max Mustermann", initialBalance);
+    private static Account CreateAccount(long initialBalance = 0, string customerName = "Max Mustermann") =>
+        new(new AccountId("12345678"), customerName, initialBalance);
 }

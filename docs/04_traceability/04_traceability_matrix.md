@@ -25,7 +25,7 @@ answers it.
 | `REQ-010` | US-03 | TC-01 | `AccountId` | `AccountId_WithEightDigitsNotAllZero_IsAccepted`, `AccountId_WithInvalidFormat_IsRejected`, `Account_WithUninitialisedAccountId_IsRejected` | TC-01 |
 | `REQ-011` | - | TC-18 | | | |
 | `REQ-012` | US-11 | TC-25 – TC-30 | | | |
-| `REQ-013` | US-01, US-02 | TC-03 | | | |
+| `REQ-013` | US-01, US-02 | TC-03 | `Account` constructor | `Account_WithNonEmptyCustomerName_KeepsTheNameTrimmed`, `Account_WithCustomerNameEmptyAfterTrimming_IsRejected`, `Account_WithEmptyNameAndNegativeBalance_IsRejectedForTheName` | TC-03 |
 | `REQ-014` | US-06, US-07 | TC-04, TC-06 | | | |
 | `REQ-015` | US-04 | TC-20 | | | |
 | `REQ-016` | US-08 | TC-07, TC-22 | | | |
@@ -36,9 +36,9 @@ answers it.
 | `REQ-021` | US-01, US-03 | TC-16, TC-21 | | | |
 | `REQ-022` | US-06, US-07 | TC-04, TC-06 | | | |
 | `REQ-023` | - | TC-19 | | | |
-| `REQ-024` | US-09 | TC-03, TC-23 | | | |
+| `REQ-024` | US-09 | TC-03, TC-23 | `Account.IsHeldBy` | `IsHeldBy_SeveralAccountsUnderOneName_IsTrueForEach` | TC-03 |
 | `REQ-025` | - | review only | | | |
-| `REQ-026` | US-09 | TC-03 | | | |
+| `REQ-026` | US-09 | TC-03 | `Account.IsHeldBy` | `IsHeldBy_SameNameIgnoringCaseAndSurroundingWhitespace_IsTrue`, `IsHeldBy_DifferentName_IsFalse` | TC-03 |
 | `REQ-027` | US-05 | TC-09, TC-22 | | | |
 | `REQ-028` | US-12 | TC-10 | | | |
 | `REQ-029` | US-09, US-10 | TC-18, TC-23, TC-24 | | | |

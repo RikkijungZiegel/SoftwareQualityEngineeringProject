@@ -1,7 +1,7 @@
 namespace BankingSystem.Domain;
 
 /// <summary>An account held by one customer. Enforces every rule on its balance, limit and status.</summary>
-/// <remarks>Implements REQ-001, REQ-002, REQ-018, REQ-032.</remarks>
+/// <remarks>Implements REQ-001, REQ-002, REQ-013, REQ-018, REQ-024, REQ-026, REQ-032.</remarks>
 public sealed class Account
 {
     private const long MaximumInCents = 1_000_000_000_000;
@@ -18,7 +18,7 @@ public sealed class Account
 
         if (string.IsNullOrWhiteSpace(customerName))
         {
-            throw new ArgumentException("Customer name cannot be empty.", nameof(customerName));
+            throw new InvalidCustomerNameException();
         }
 
         if (initialBalanceInCents < 0)
@@ -32,7 +32,7 @@ public sealed class Account
         }
 
         Id = id;
-        CustomerName = customerName;
+        CustomerName = customerName.Trim();
         BalanceInCents = initialBalanceInCents;
         OverdraftLimitInCents = 0;
         Status = AccountStatus.ACTIVE;
@@ -90,6 +90,13 @@ public sealed class Account
         }
 
         Status = AccountStatus.CLOSED;
+    }
+
+    /// <summary>Whether the account belongs to the named customer, ignoring case and surrounding whitespace.</summary>
+    public bool IsHeldBy(string customerName)
+    {
+        ArgumentNullException.ThrowIfNull(customerName);
+        return string.Equals(CustomerName, customerName.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     private void EnsureActive()

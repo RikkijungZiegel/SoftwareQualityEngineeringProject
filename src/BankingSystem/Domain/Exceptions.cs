@@ -2,8 +2,8 @@ namespace BankingSystem.Domain;
 
 /// <summary>Base of every rejection raised by a business rule, one subtype per rule.</summary>
 /// <remarks>
-/// Implements REQ-010, REQ-014, REQ-015, REQ-017, REQ-018, REQ-019, REQ-020, REQ-022, REQ-028, REQ-032
-/// through its subtypes.
+/// Implements REQ-010, REQ-013, REQ-014, REQ-015, REQ-017, REQ-018, REQ-019, REQ-020, REQ-022, REQ-028,
+/// REQ-032 through its subtypes.
 /// </remarks>
 public abstract class DomainException : Exception
 {
@@ -59,6 +59,16 @@ public class InvalidAccountIdException : DomainException
 {
     public InvalidAccountIdException(string? value)
         : base($"Account ID '{value}' must contain exactly 8 digits and cannot be '00000000'.")
+    {
+    }
+}
+
+/// <summary>A customer name is empty once trimmed.</summary>
+/// <remarks>Implements REQ-013.</remarks>
+public class InvalidCustomerNameException : DomainException
+{
+    public InvalidCustomerNameException()
+        : base("Customer name cannot be empty.")
     {
     }
 }
