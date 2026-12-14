@@ -92,11 +92,3 @@ public class InvalidCustomerNameException : DomainException
     {
     }
 }
-
-public class DuplicateAccountIdException : DomainException
-{
-    public DuplicateAccountIdException(AccountId accountId)
-        : base($"Account ID '{accountId}' is already in use.")
-    {
-    }
-}

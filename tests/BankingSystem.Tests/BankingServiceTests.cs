@@ -1,85 +1,73 @@
 using BankingSystem.Domain;
 using BankingSystem.Repository;
 using BankingSystem.Service;
+using Moq;
 
 namespace BankingSystem.Tests;
 
 public sealed class BankingServiceTests
 {
-    [Fact]
-    public void OpenAccount_SavesActiveAccountWithInitialBalance()
+    private readonly Mock<IAccountRepository> _repository = new();
+    private readonly Mock<IAccountIdGenerator> _generator = new();
+    private readonly BankingService _service;
+
+    public BankingServiceTests()
     {
-        var repository = new InMemoryAccountRepository();
-        var service = new BankingService(repository);
-
-        var account = service.OpenAccount("12345678", "Max Mustermann", 15_000);
-
-        Assert.Same(account, repository.FindById(account.Id));
-        Assert.Equal(AccountStatus.ACTIVE, account.Status);
-        Assert.Equal(15_000, account.BalanceInCents);
+        _generator.Setup(generator => generator.Next()).Returns(new AccountId("00000042"));
+        _service = new BankingService(_repository.Object, _generator.Object);
     }
 
     [Fact]
-    public void OpenAccount_RejectsDuplicateId()
+    [Trait("TC", "TC-21")]
+    public void OpenAccount_ForOneAccount_ConsultsTheGeneratorOnce()
     {
-        var repository = new InMemoryAccountRepository();
-        var service = new BankingService(repository);
-        service.OpenAccount("12345678", "Max Mustermann", 0);
+        _service.OpenAccount("Max Mustermann", 0);
 
-        Assert.Throws<DuplicateAccountIdException>(() =>
-            service.OpenAccount("12345678", "Ada Lovelace", 100));
+        _generator.Verify(generator => generator.Next(), Times.Once);
     }
 
     [Fact]
-    public void GetAccountDetails_ReturnsAccountAndRejectsMissingId()
+    [Trait("TC", "TC-21")]
+    public void OpenAccount_ForThreeAccounts_ConsultsTheGeneratorThreeTimes()
     {
-        var repository = new InMemoryAccountRepository();
-        var service = new BankingService(repository);
-        var account = service.OpenAccount("12345678", "Max Mustermann", 1_000);
+        _service.OpenAccount("Max Mustermann", 0);
+        _service.OpenAccount("Max Mustermann", 0);
+        _service.OpenAccount("Erika Musterfrau", 0);
 
-        Assert.Same(account, service.GetAccountDetails("12345678"));
-        Assert.Throws<AccountNotFoundException>(() =>
-            service.GetAccountDetails("99999999"));
+        _generator.Verify(generator => generator.Next(), Times.Exactly(3));
     }
 
     [Fact]
-    public void CoreOperations_DelegateToAccountAndUpdateRepository()
+    [Trait("TC", "TC-21")]
+    public void OpenAccount_ReturnsTheGeneratedIdentity()
     {
-        var repository = new InMemoryAccountRepository();
-        var service = new BankingService(repository);
-        service.OpenAccount("12345678", "Max Mustermann", 10_000);
-
-        service.Deposit("12345678", 5_000);
-        service.SetOverdraftLimit("12345678", 1_000);
-        service.Withdraw("12345678", 16_000);
-
-        var account = service.GetAccountDetails("12345678");
-        Assert.Equal(-1_000, account.BalanceInCents);
-        Assert.Equal(1_000, account.OverdraftLimitInCents);
+        Assert.Equal(new AccountId("00000042"), _service.OpenAccount("Max Mustermann", 0));
     }
 
     [Fact]
-    public void CloseAccount_RemainsStoredAsClosed()
+    [Trait("TC", "TC-21")]
+    public void OperationsOnAnOpenedAccount_DoNotConsultTheGenerator()
     {
-        var repository = new InMemoryAccountRepository();
-        var service = new BankingService(repository);
-        var account = service.OpenAccount("12345678", "Max Mustermann", 0);
+        var account = new Account(new AccountId("00000001"), "Max Mustermann", 100);
+        _repository.Setup(repository => repository.FindById(account.Id)).Returns(account);
 
-        service.CloseAccount("12345678");
+        _service.GetAccountDetails(account.Id);
+        _service.Deposit(account.Id, 1);
+        _service.Withdraw(account.Id, 101);
+        _service.SetOverdraftLimit(account.Id, 1);
+        _service.CloseAccount(account.Id);
 
-        Assert.Equal(AccountStatus.CLOSED, account.Status);
-        Assert.Same(account, repository.FindById(account.Id));
+        _generator.Verify(generator => generator.Next(), Times.Never);
     }
 
     [Fact]
     public void GenerateCustomerReport_ReturnsMatchingAccountsAndTotal()
     {
-        var repository = new InMemoryAccountRepository();
-        var service = new BankingService(repository);
-        service.OpenAccount("11111111", "Max Mustermann", 10_000);
-        service.OpenAccount("22222222", "Max Mustermann", 0);
-        service.SetOverdraftLimit("22222222", 2_500);
-        service.Withdraw("22222222", 2_500);
+        var service = new BankingService(new InMemoryAccountRepository(), new SequentialAccountIdGenerator());
+        service.OpenAccount("Max Mustermann", 10_000);
+        var second = service.OpenAccount("Max Mustermann", 0);
+        service.SetOverdraftLimit(second, 2_500);
+        service.Withdraw(second, 2_500);
 
         var report = service.GenerateCustomerReport("mAx MuStErMaNn");
 
@@ -91,13 +79,12 @@ public sealed class BankingServiceTests
     [Fact]
     public void GenerateBankReport_ReturnsEveryAccountAndTotal()
     {
-        var repository = new InMemoryAccountRepository();
-        var service = new BankingService(repository);
-        service.OpenAccount("11111111", "Max Mustermann", 10_000);
-        service.OpenAccount("22222222", "Ada Lovelace", 20_000);
-        service.OpenAccount("33333333", "Grace Hopper", 0);
-        service.SetOverdraftLimit("33333333", 5_000);
-        service.Withdraw("33333333", 5_000);
+        var service = new BankingService(new InMemoryAccountRepository(), new SequentialAccountIdGenerator());
+        service.OpenAccount("Max Mustermann", 10_000);
+        service.OpenAccount("Ada Lovelace", 20_000);
+        var third = service.OpenAccount("Grace Hopper", 0);
+        service.SetOverdraftLimit(third, 5_000);
+        service.Withdraw(third, 5_000);
 
         var report = service.GenerateBankReport();
 

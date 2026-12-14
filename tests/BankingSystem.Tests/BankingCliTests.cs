@@ -11,15 +11,14 @@ public sealed class BankingCliTests
     {
         var output = RunCli(
             "1",
-            "12345678",
             "Max Mustermann",
             "2500",
             "2",
-            "12345678",
+            "00000001",
             "0");
 
-        Assert.Contains("Account 12345678 opened.", output);
-        Assert.Contains("Account ID: 12345678; Customer: Max Mustermann; Status: ACTIVE; Balance: 2500 cents", output);
+        Assert.Contains("Account 00000001 opened.", output);
+        Assert.Contains("Account ID: 00000001; Customer: Max Mustermann; Status: ACTIVE; Balance: 2500 cents", output);
         Assert.Contains("Goodbye.", output);
     }
 
@@ -42,14 +41,13 @@ public sealed class BankingCliTests
     {
         var output = RunCli(
             "1",
-            "12345678",
             "Max Mustermann",
             "1000",
             "4",
-            "12345678",
+            "00000001",
             "500",
             "5",
-            "12345678",
+            "00000001",
             "200",
             "7",
             "Max Mustermann",
@@ -59,12 +57,12 @@ public sealed class BankingCliTests
         Assert.Contains("Customer: Max Mustermann", output);
         Assert.Contains("Total balance: 1300 cents", output);
         Assert.Contains("Total bank balance: 1300 cents", output);
-        Assert.Contains("12345678: Max Mustermann, 1300 cents, ACTIVE", output);
+        Assert.Contains("00000001: Max Mustermann, 1300 cents, ACTIVE", output);
     }
 
     private static string RunCli(params string[] inputs)
     {
-        var bankingService = new BankingService(new InMemoryAccountRepository());
+        var bankingService = new BankingService(new InMemoryAccountRepository(), new SequentialAccountIdGenerator());
         using var input = new StringReader(string.Join(Environment.NewLine, inputs));
         using var output = new StringWriter();
         new BankingCli(bankingService, input, output).Run();

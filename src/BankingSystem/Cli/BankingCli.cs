@@ -87,18 +87,16 @@ public sealed class BankingCli
 
     private void OpenAccount()
     {
-        _output.Write("Account ID: ");
-        var accountId = ReadLine();
         _output.Write("Customer name: ");
         var customerName = ReadLine();
         _output.Write("Initial balance in cents: ");
-        if (accountId is null || customerName is null || !TryReadAmount(out var balance))
+        if (customerName is null || !TryReadAmount(out var balance))
         {
             return;
         }
 
-        var account = _bankingService.OpenAccount(accountId, customerName, balance);
-        _output.WriteLine($"Account {account.Id} opened.");
+        var id = _bankingService.OpenAccount(customerName, balance);
+        _output.WriteLine($"Account {id} opened.");
     }
 
     private void ShowAccountDetails()
@@ -110,7 +108,7 @@ public sealed class BankingCli
             return;
         }
 
-        var account = _bankingService.GetAccountDetails(accountId);
+        var account = _bankingService.GetAccountDetails(new AccountId(accountId));
         _output.WriteLine(
             $"Account ID: {account.Id}; Customer: {account.CustomerName}; " +
             $"Status: {account.Status}; Balance: {account.BalanceInCents} cents; " +
@@ -126,7 +124,7 @@ public sealed class BankingCli
             return;
         }
 
-        _bankingService.CloseAccount(accountId);
+        _bankingService.CloseAccount(new AccountId(accountId));
         _output.WriteLine($"Account {accountId} closed.");
     }
 
@@ -137,7 +135,7 @@ public sealed class BankingCli
     private void SetOverdraftLimit() =>
         RunTransaction("New overdraft limit in cents: ", _bankingService.SetOverdraftLimit);
 
-    private void RunTransaction(string amountPrompt, Action<string, long> operation)
+    private void RunTransaction(string amountPrompt, Action<AccountId, long> operation)
     {
         _output.Write("Account ID: ");
         var accountId = ReadLine();
@@ -147,7 +145,7 @@ public sealed class BankingCli
             return;
         }
 
-        operation(accountId, amount);
+        operation(new AccountId(accountId), amount);
         _output.WriteLine("Operation completed.");
     }
 
