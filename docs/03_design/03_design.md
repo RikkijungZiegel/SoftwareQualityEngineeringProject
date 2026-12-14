@@ -60,11 +60,15 @@ names are deliberate.
 
 ### 3.1.4 Tooling
 
-xUnit 2.9.3, Moq 4.21.0 and coverlet.collector 6.0.4, all already referenced. Coverage and gate:
+xUnit 2.9.3, Moq 4.21.0, coverlet.collector 6.0.4 and coverlet.msbuild 6.0.4. Coverage and gate:
 
 ```
-dotnet test --collect:"XPlat Code Coverage" /p:Threshold=85 /p:ThresholdType=line%2cbranch
+dotnet test /p:CollectCoverage=true /p:Threshold=85 /p:ThresholdType=line%2cbranch
 ```
+
+coverlet.msbuild enforces the gate; coverlet.collector produces the file the HTML report is built from and
+ignores thresholds. They activate on different flags, so never combine `--collect` with
+`/p:CollectCoverage` in one invocation.
 
 ---
 
