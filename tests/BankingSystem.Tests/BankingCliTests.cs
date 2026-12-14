@@ -105,6 +105,21 @@ public sealed class BankingCliTests
         Assert.Empty(_repository.FindAll());
     }
 
+    [Theory]
+    [Trait("TC", "TC-25")]
+    [InlineData(Details)]
+    [InlineData(Close)]
+    [InlineData(Deposit)]
+    [InlineData(Deposit, "00000001")]
+    [InlineData(CustomerReport)]
+    public void EndOfInput_InAnyOtherDialogue_EndsTheSessionWithoutAnAttempt(params string[] answersGiven)
+    {
+        var output = Run([.. answersGiven, null, Open, "Max Mustermann", "0,00", Quit]);
+
+        Assert.Empty(_repository.FindAll());
+        Assert.DoesNotContain(new InvalidAccountIdException(null).Message, output);
+    }
+
     [Fact]
     [Trait("TC", "TC-26")]
     public void DepositAndWithdraw_ChangeTheStoredBalance()
