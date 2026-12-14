@@ -13,6 +13,7 @@ public sealed class BankingCliTests
 {
     private const string Open = "1";
     private const string Details = "2";
+    private const string Close = "3";
     private const string Deposit = "4";
     private const string Withdraw = "5";
     private const string SetLimit = "6";
@@ -154,6 +155,34 @@ public sealed class BankingCliTests
             Assert.True(found >= 0, $"'{value}' is missing after position {position} of: {output}");
             position = found + value.Length;
         }
+    }
+
+    [Fact]
+    [Trait("TC", "TC-27")]
+    public void Close_MarksTheAccountClosedInItsDetails()
+    {
+        var output = Run(Open, "Max Mustermann", "0,00", Close, "00000001", Details, "00000001", Quit);
+
+        Assert.Contains("CLOSED", output);
+        Assert.Equal(AccountStatus.CLOSED, Stored("00000001").Status);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-27")]
+    [InlineData(Deposit, "10,00")]
+    [InlineData(Withdraw, "10,00")]
+    [InlineData(SetLimit, "10,00")]
+    [InlineData(Close)]
+    public void AnyOperationOnAClosedAccount_IsRefusedReadablyAndTheSessionGoesOn(string choice, string? amount = null)
+    {
+        Run(Open, "Max Mustermann", "0,00", Close, "00000001", Quit);
+        string[] request = amount is null ? [choice, "00000001"] : [choice, "00000001", amount];
+
+        var output = Run([.. request, Open, "Erika Musterfrau", "0,00", Quit]);
+
+        Assert.Contains(new AccountClosedException(new AccountId("00000001")).Message, output);
+        AssertReadable(output);
+        Assert.Equal(2, _repository.FindAll().Count);
     }
 
     /// <summary>Runs one session over the accounts of the earlier ones and returns what it showed.</summary>
