@@ -185,6 +185,36 @@ public sealed class BankingCliTests
         Assert.Equal(2, _repository.FindAll().Count);
     }
 
+    [Fact]
+    [Trait("TC", "TC-28")]
+    public void SetLimit_ThenWithdrawBeyondTheBalance_ShowsTheNegativeBalance()
+    {
+        var output = Run(
+            Open, "Max Mustermann", "0,00",
+            SetLimit, "00000001", "500,00",
+            Withdraw, "00000001", "300,00",
+            Details, "00000001", Quit);
+
+        Assert.Contains("-300,00", output);
+        Assert.Equal(-30_000, Stored("00000001").BalanceInCents);
+    }
+
+    [Theory]
+    [Trait("TC", "TC-28")]
+    [InlineData("200,00")]
+    [InlineData("-1,00")]
+    public void SetLimit_BelowTheCurrentOverdraftOrNegative_IsRefusedAndTheLimitKept(string newLimit)
+    {
+        var output = Run(
+            Open, "Max Mustermann", "0,00",
+            SetLimit, "00000001", "500,00",
+            Withdraw, "00000001", "300,00",
+            SetLimit, "00000001", newLimit, Quit);
+
+        AssertReadable(output);
+        Assert.Equal(50_000, Stored("00000001").OverdraftLimitInCents);
+    }
+
     /// <summary>Runs one session over the accounts of the earlier ones and returns what it showed.</summary>
     private string Run(params string?[] lines)
     {
